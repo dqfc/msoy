@@ -349,12 +349,6 @@
     </tstamp>
     <!-- set default properties -->
     <property name="dev_deployment" value="true"/>
-    <!-- fucking ant -->
-    <if><isset property="recaptcha_public"/><then>
-      <property name="recaptcha_token" value="${recaptcha_public}"/>
-    </then><else>
-      <property name="recaptcha_token" value=""/>
-    </else></if>
     <!-- then overwrite with values read from msoy-server.properties -->
     <copy file="${src.dir}/com/threerings/msoy/data/all/DeploymentConfig.java.tmpl"
           tofile="${src.dir}/com/threerings/msoy/data/all/DeploymentConfig.java" overwrite="true">
@@ -366,7 +360,6 @@
         <filter token="media_url" value="${media_url}"/>
         <filter token="static_media_url" value="${static_media_url}"/>
         <filter token="dev_deployment" value="${dev_deployment}"/>
-        <filter token="recaptcha_public" value="${recaptcha_token}"/>
         <filter token="billing_url" value="${billing_url}"/>
         <filter token="signing_key_id" value="${cloud_signing_key_id}"/>
       </filterset>

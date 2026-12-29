@@ -116,14 +116,23 @@ public class ServerConfig
     /** The port on which browsers reach the world server via WebSockets, or 0 to disable that. */
     public static int webSocketPort;
 
+    /** The address on which the world server listens, or null for all of them. */
+    public static String serverBindHost;
+
     /** Whether everyone may upload Flash movies, or only support staff. */
     public static boolean openFlashUploads;
 
-    /** The ReCaptcha public key. */
-    public static String recaptchaPublicKey;
+    /** Whether we have a mail server. If not, new members need not confirm their address. */
+    public static boolean sendMail;
 
-    /** The ReCaptcha private key. */
-    public static String recaptchaPrivateKey;
+    /** Whether people must type the letters in a picture to sign up. */
+    public static boolean captchaEnabled;
+
+    /** The id and secret of our application at Discord, or blank if we don't use Discord logons. */
+    public static String discordId, discordSecret;
+
+    /** Where to find Discord and its pictures. Only different when testing. */
+    public static String discordURL, discordMediaURL;
 
     /** The secret used to authenticate the bureau launching client. */
     public static String bureauSharedSecret;
@@ -292,6 +301,7 @@ public class ServerConfig
         gameServerPort = config.getValue("game_server_port", 47625);
         socketPolicyPort = config.getValue("socket_policy_port", 47623);
         webSocketPort = config.getValue("web_socket_port", 47680);
+        serverBindHost = config.getValue("server_bind_host", (String)null);
         openFlashUploads = config.getValue("open_flash_uploads", false);
 
         String hostname = System.getProperty("hostname");
@@ -394,8 +404,12 @@ public class ServerConfig
         eventRemoteURI = config.getValue("event_remote_uri", "");
         eventLogSpoolDir = config.getValue("event_log_spool_dir", "");
         eventLogDebugDisplay = config.getValue("event_log_debug", false);
-        recaptchaPublicKey = config.getValue("recaptcha_public", "");
-        recaptchaPrivateKey = config.getValue("recaptcha_private", "");
+        sendMail = config.getValue("send_mail", true);
+        captchaEnabled = config.getValue("captcha", true);
+        discordId = config.getValue("discord_id", "");
+        discordSecret = config.getValue("discord_secret", "");
+        discordURL = config.getValue("discord_url", "https://discord.com");
+        discordMediaURL = config.getValue("discord_media_url", "https://cdn.discordapp.com");
         bureauSharedSecret = config.getValue("bureau_secret", "");
         localBureaus = config.getValue("local_bureaus", true);
         windowSharedSecret = config.getValue("window_secret", "");

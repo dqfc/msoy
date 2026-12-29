@@ -9,6 +9,7 @@ import java.util.Set;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
+import com.threerings.msoy.discord.server.DiscordAuthHandler;
 import com.threerings.msoy.facebook.server.FacebookAuthHandler;
 import com.threerings.msoy.server.persist.MemberRepository;
 import com.threerings.msoy.web.gwt.ExternalSiteId;
@@ -28,6 +29,8 @@ public class ExternalAuthLogic
         switch (site.auther) {
         case FACEBOOK:
             return _faceAuther;
+        case DISCORD:
+            return _discordAuther;
         default:
             return null;
         }
@@ -53,6 +56,7 @@ public class ExternalAuthLogic
     }
 
     // dependencies
+    @Inject protected DiscordAuthHandler _discordAuther;
     @Inject protected FacebookAuthHandler _faceAuther;
     @Inject protected MemberRepository _memberRepo;
 }

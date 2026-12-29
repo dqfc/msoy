@@ -45,23 +45,18 @@ public class Uploader extends TitleWindow
         _fileRef = new FileReference();
         _fileRef.addEventListener(Event.SELECT, handleFileSelected);
         _fileRef.addEventListener(Event.CANCEL, handleFileCancelled);
-        _fileRef.addEventListener(IOErrorEvent.IO_ERROR, handleUploadError);
-        _fileRef.addEventListener(SecurityErrorEvent.SECURITY_ERROR, handleUploadError);
-//        _fileRef.addEventListener(HTTPStatusEvent.HTTP_STATUS, dispatchEvent);
-//        _fileRef.addEventListener(Event.OPEN, dispatchEvent);
-//        _fileRef.addEventListener(ProgressEvent.PROGRESS, dispatchEvent);
-        _fileRef.addEventListener(DataEvent.UPLOAD_COMPLETE_DATA, handleUploadComplete);
+
+        _uploader = new FileUploader();
+        _uploader.addEventListener(IOErrorEvent.IO_ERROR, handleUploadError);
+        _uploader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, handleUploadError);
+        _uploader.addEventListener(DataEvent.UPLOAD_COMPLETE_DATA, handleUploadComplete);
 
         _fileRef.browse(fileFilters);
     }
 
     public function close (returnValue :Object = null) :void
     {
-        try {
-            _fileRef.cancel();
-        } catch (err :Error) {
-            // ignore
-        }
+        _uploader.cancel();
 
         PopUpManager.removePopUp(this);
 
@@ -84,12 +79,12 @@ public class Uploader extends TitleWindow
         addChild(_progress);
         addChild(_stop = new CommandButton(_ctx.APPLET.get("b.cancel"), close));
 
-        _progress.source = _fileRef;
+        _progress.indeterminate = true;
 
         PopUpManager.addPopUp(this, _ctx.getApplication(), true);
         PopUpManager.centerPopUp(this);
 
-        _fileRef.upload(MediaUploadUtil.createRequest(_service, _ctx.authToken));
+        _uploader.upload(_fileRef, _service, _ctx.authToken, "main");
     }
 
     protected function handleUploadError (event :ErrorEvent) :void
@@ -111,6 +106,8 @@ public class Uploader extends TitleWindow
     protected var _service :String;
 
     protected var _fileRef :FileReference;
+
+    protected var _uploader :FileUploader;
 
     protected var _label :Label;
 

@@ -31,6 +31,7 @@ import com.samskivert.depot.CountRecord;
 import com.samskivert.depot.DataMigration;
 import com.samskivert.depot.DatabaseException;
 import com.samskivert.depot.DateFuncs;
+import com.samskivert.depot.DepotRepository.CacheStrategy;
 import com.samskivert.depot.DepotRepository;
 import com.samskivert.depot.DuplicateKeyException;
 import com.samskivert.depot.Exps;
@@ -1250,7 +1251,8 @@ public class MemberRepository extends DepotRepository
     public Map<ExternalSiteId, String> loadExternalMappings (int memberId)
     {
         Map<ExternalSiteId, String> authers = Maps.newHashMap();
-        for (ExternalMapRecord emr : findAll(ExternalMapRecord.class,
+        // this isn't cached, so that someone who just connected their account can see that
+        for (ExternalMapRecord emr : findAll(ExternalMapRecord.class, CacheStrategy.NONE,
                                              new Where(ExternalMapRecord.MEMBER_ID, memberId))) {
             authers.put(emr.getSiteId(), emr.externalId);
         }

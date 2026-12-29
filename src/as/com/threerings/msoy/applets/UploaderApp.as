@@ -7,10 +7,8 @@ import flash.display.Sprite;
 import flash.events.DataEvent;
 import flash.events.ErrorEvent;
 import flash.events.Event;
-import flash.events.HTTPStatusEvent;
 import flash.events.IOErrorEvent;
 import flash.events.MouseEvent;
-import flash.events.ProgressEvent;
 import flash.events.SecurityErrorEvent;
 import flash.external.ExternalInterface;
 import flash.net.FileFilter;
@@ -25,6 +23,7 @@ import com.threerings.text.TextFieldUtil;
 
 import com.threerings.ui.SimpleSkinButton;
 
+import com.threerings.msoy.applets.net.FileUploader;
 import com.threerings.msoy.applets.net.MediaUploadUtil;
 import com.threerings.msoy.client.DeploymentConfig;
 
@@ -38,9 +37,6 @@ public class UploaderApp extends Sprite
     {
         this.loaderInfo.addEventListener(Event.UNLOAD, handleUnload);
 
-        _progress = new Sprite();
-        addChild(_progress);
-
         _status = TextFieldUtil.createField("", { autoSize: TextFieldAutoSize.LEFT },
             { font: "_sans", size: 12, color: 0x000000 });
         _status.width = WIDTH;
@@ -49,13 +45,11 @@ public class UploaderApp extends Sprite
         _fileRef = new FileReference();
         _fileRef.addEventListener(Event.SELECT, handleFileSelected);
         _fileRef.addEventListener(Event.CANCEL, handleSelectCancelled);
-        _fileRef.addEventListener(IOErrorEvent.IO_ERROR, handleUploadError);
-        _fileRef.addEventListener(SecurityErrorEvent.SECURITY_ERROR, handleUploadError);
-//        _fileRef.addEventListener(HTTPStatusEvent.HTTP_STATUS, dispatchEvent);
-//        _fileRef.addEventListener(Event.OPEN, dispatchEvent);
-        _fileRef.addEventListener(ProgressEvent.PROGRESS, handleProgress);
-        _fileRef.addEventListener(DataEvent.UPLOAD_COMPLETE_DATA, handleUploadCompleteData);
-        _fileRef.addEventListener(Event.COMPLETE, handleUploadComplete);
+
+        _uploader = new FileUploader();
+        _uploader.addEventListener(IOErrorEvent.IO_ERROR, handleUploadError);
+        _uploader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, handleUploadError);
+        _uploader.addEventListener(DataEvent.UPLOAD_COMPLETE_DATA, handleUploadCompleteData);
 
         Security.loadPolicyFile(DeploymentConfig.crossDomainURL);
 
@@ -71,7 +65,6 @@ public class UploaderApp extends Sprite
 
     protected function showUploadButton () :void
     {
-        _progress.graphics.clear();
         showButton("Upload a new file", handleChooseFile);
     }
 
@@ -91,18 +84,6 @@ public class UploaderApp extends Sprite
         _button.y = HEIGHT / 2;
         _button.addEventListener(MouseEvent.CLICK, handler);
         addChild(_button);
-    }
-
-    protected function displayProgress (progress :Number) :void
-    {
-        _progress.graphics.clear();
-        if (progress > 0) {
-            _progress.graphics.beginFill(0xFF00000);
-            _progress.graphics.drawRect(0, 0, (WIDTH - 1) * progress, 15);
-            _progress.graphics.endFill();
-        }
-        _progress.graphics.lineStyle(1, 0x000000);
-        _progress.graphics.drawRect(0, 0, WIDTH - 1, 15);
     }
 
     protected function handleChooseFile (event :MouseEvent) :void
@@ -131,10 +112,9 @@ public class UploaderApp extends Sprite
 
     protected function handleFileSelected (event :Event) :void
     {
-        setStatus("");
-        displayProgress(0);
-        _fileRef.upload(MediaUploadUtil.createRequest("uploadsvc", String(_params["auth"])),
-            String(_params["mediaIds"]));
+        setStatus("Uploading...");
+        _uploader.upload(
+            _fileRef, "uploadsvc", String(_params["auth"]), String(_params["mediaIds"]));
 
         showButton("Cancel upload", handleCancelUpload);
     }
@@ -150,36 +130,28 @@ public class UploaderApp extends Sprite
         showUploadButton();
     }
 
-    protected function handleProgress (event :ProgressEvent) :void
-    {
-        displayProgress(event.bytesLoaded / event.bytesTotal);
-    }
-
     protected function handleUploadCompleteData (event :DataEvent) :void
     {
+        var accepted :Boolean = false;
         if (ExternalInterface.available) {
             var result :Object = MediaUploadUtil.parseResult(event.data);
             for (var mediaId :String in result) {
                 var data :Object = result[mediaId];
+                if (String(data.hash).search(/^[0-9a-f]{40}$/) != 0) {
+                    continue; // it's a web page that says no
+                }
+                accepted = true;
                 ExternalInterface.call("setHash", mediaId, _fileRef.name, data.hash, data.mimeType,
                     data.constraint, /*data.expiration, data.signature,*/ data.width, data.height);
             }
         }
-    }
-
-    protected function handleUploadComplete (event :Event) :void
-    {
         showUploadButton();
-        setStatus("Upload complete");
+        setStatus(accepted ? "Upload complete" : "Sorry, that file can't be used here.");
     }
 
     protected function cancelUpload () :void
     {
-        try {
-            _fileRef.cancel();
-        } catch (e :Error) {
-            // ignore
-        }
+        _uploader.cancel();
     }
 
     protected function handleUnload (event :Event) :void
@@ -187,13 +159,13 @@ public class UploaderApp extends Sprite
         cancelUpload();
     }
 
-    protected var _progress :Sprite;
-
     protected var _status :TextField;
 
     protected var _params :Object;
 
     protected var _fileRef :FileReference;
+
+    protected var _uploader :FileUploader;
 
     protected var _button :SimpleSkinButton;
 

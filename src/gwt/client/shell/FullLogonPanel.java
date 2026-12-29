@@ -20,10 +20,19 @@ public class FullLogonPanel extends LogonPanel
         super(Mode.HORIZ, MsoyUI.createButton(MsoyUI.MEDIUM_THIN, _msgs.logonLogon(), null));
 
         // add the interface for logging in via Facebook connect
-        setText(1, 0, _msgs.logonFacebook(), 1);
-        getFlexCellFormatter().setHorizontalAlignment(1, 0, HasAlignment.ALIGN_RIGHT);
+        if (FBConnect.isAvailable()) {
+            setText(1, 0, _msgs.logonFacebook(), 1);
+            getFlexCellFormatter().setHorizontalAlignment(1, 0, HasAlignment.ALIGN_RIGHT);
+            setWidget(1, 1, new FBLogonPanel());
+        }
 
-        setWidget(1, 1, new FBLogonPanel());
+        // and the same for Discord
+        if (DiscordConnect.isAvailable()) {
+            int row = getRowCount();
+            setText(row, 0, _msgs.logonDiscord(), 1);
+            getFlexCellFormatter().setHorizontalAlignment(row, 0, HasAlignment.ALIGN_RIGHT);
+            setWidget(row, 1, DiscordConnect.createButton(false));
+        }
     }
 
     protected static final ShellMessages _msgs = GWT.create(ShellMessages.class);

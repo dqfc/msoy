@@ -133,7 +133,10 @@ public class OOOAuthenticationDomain
         // now check their password
         // Note that PASSWORD_BYPASS is compared with object equality, to prevent someone
         // from hacking their credentials and passing the contents of the constant.
-        if (PASSWORD_BYPASS != password && !user.password.equals(password)) {
+        // Accounts that came from Facebook or Discord have an empty password, which means that you
+        // can't log on with one, not that anyone can.
+        if (PASSWORD_BYPASS != password &&
+                (StringUtil.isBlank(password) || !user.password.equals(password))) {
             throw new ServiceException(MsoyAuthCodes.INVALID_LOGON);
         }
 

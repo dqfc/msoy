@@ -3,15 +3,6 @@
 
 package com.threerings.msoy.web.server;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.net.URLEncoder;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -26,7 +17,6 @@ import com.google.inject.Inject;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import com.samskivert.io.StreamUtil;
 import com.samskivert.util.ObjectUtil;
 import com.samskivert.util.StringUtil;
 
@@ -147,13 +137,14 @@ public class WebUserServlet extends MsoyServiceServlet
         }
 
         // having registered users with placeholder emails would be a pain, so prevent it
-        if (MemberMailUtil.isPlaceholderAddress(info.email)) {
+        if (MemberMailUtil.isPlaceholderAddress(info.email.toLowerCase())) {
             throw new ServiceException(MsoyAuthCodes.INVALID_EMAIL);
         }
 
         // validate the captcha if appropriate
-        if (!StringUtil.isBlank(ServerConfig.recaptchaPrivateKey)) {
-            verifyCaptcha(info.captchaChallenge, info.captchaResponse);
+        if (ServerConfig.captchaEnabled &&
+                !_captchaLogic.verify(info.captchaChallenge, info.captchaResponse)) {
+            throw new CaptchaException(MsoyAuthCodes.FAILED_CAPTCHA);
         }
 
         final MemberRecord mrec = (info.permaguestId > 0) ?
@@ -218,6 +209,13 @@ public class WebUserServlet extends MsoyServiceServlet
                 // increment the inviter's INVITES_ACCEPTED stat
                 _statLogic.incrementStat(inviter.memberId, StatType.INVITES_ACCEPTED, 1);
             }
+        }
+
+        if (!ServerConfig.sendMail) {
+            // there's no mail to confirm their address with, so don't make them wait for it
+            mrec.setFlag(MemberRecord.Flag.VALIDATED, true);
+            _memberRepo.storeFlags(mrec);
+            forceValidation = false;
         }
 
         // send a welcome or validation email to our new registrant
@@ -362,6 +360,9 @@ public class WebUserServlet extends MsoyServiceServlet
         throws ServiceException
     {
         MemberRecord mrec = requireAuthedUser();
+        if (MemberMailUtil.isPlaceholderAddress(newEmail.toLowerCase())) {
+            throw new ServiceException(MsoyAuthCodes.INVALID_EMAIL);
+        }
         _accountLogic.updateAccountName(mrec, newEmail);
     }
 
@@ -608,63 +609,6 @@ public class WebUserServlet extends MsoyServiceServlet
         }
     }
 
-    protected void verifyCaptcha (String challenge, String response)
-        throws ServiceException
-    {
-        if (challenge == null || response == null) {
-            log.warning("Registration request with invalid captcha [challenge=" + challenge +
-                        ", response=" + response + "].");
-            throw new CaptchaException(MsoyAuthCodes.FAILED_CAPTCHA);
-        }
-
-        OutputStream out = null;
-        InputStream in = null;
-        try {
-            // the reCaptcha verify api
-            URL curl = new URL("http://www.google.com/recaptcha/api/verify");
-            HttpURLConnection conn = (HttpURLConnection)curl.openConnection();
-            conn.setDoOutput(true);
-            conn.setRequestMethod("POST");
-
-            String ip = getThreadLocalRequest().getRemoteAddr();
-            StringBuilder postData = new StringBuilder("privatekey=");
-            postData.append(URLEncoder.encode(ServerConfig.recaptchaPrivateKey, "UTF-8"));
-            postData.append("&remoteip=").append(URLEncoder.encode(ip, "UTF-8"));
-            postData.append("&challenge=").append(URLEncoder.encode(challenge, "UTF-8"));
-            postData.append("&response=").append(URLEncoder.encode(response, "UTF-8"));
-            out = conn.getOutputStream();
-            out.write(postData.toString().getBytes("UTF-8"));
-            out.flush();
-
-            in = conn.getInputStream();
-            BufferedReader br = new BufferedReader(new InputStreamReader(in));
-
-            // see if the response was valid
-            if ("true".equals(br.readLine())) {
-                return;
-            }
-
-            String error = br.readLine();
-            // we're not supposed to rely on these error codes, but reCaptcha doesn't give
-            // AJAX users any other options for error management
-            if (!"incorrect-captcha-sol".equals(error)) {
-                log.warning("Failed to verify captcha information [error=" + error + "].");
-                throw new ServiceException(ServiceCodes.E_INTERNAL_ERROR);
-            }
-            throw new CaptchaException(MsoyAuthCodes.FAILED_CAPTCHA);
-
-        } catch (MalformedURLException mue) {
-            log.warning("Failed to verify captcha information.", mue);
-            throw new ServiceException(ServiceCodes.E_INTERNAL_ERROR);
-        } catch (IOException ioe) {
-            log.warning("Failed to verify captcha information.", ioe);
-            throw new ServiceException(ServiceCodes.E_INTERNAL_ERROR);
-        } finally {
-            StreamUtil.close(in);
-            StreamUtil.close(out);
-        }
-    }
-
     /**
      * Called when we logon or register.
      */
@@ -761,6 +705,7 @@ public class WebUserServlet extends MsoyServiceServlet
     @Inject protected ABTestLogic _testLogic;
     @Inject protected AccountLogic _accountLogic;
     @Inject protected AppRepository _appRepo;
+    @Inject protected CaptchaLogic _captchaLogic;
     @Inject protected ExternalAuthLogic _extLogic;
     @Inject protected FacebookLogic _facebookLogic;
     @Inject protected FacebookRepository _facebookRepo;

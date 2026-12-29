@@ -93,6 +93,8 @@ flash $A/CameraButtonApp.as "$CLIENTS/camerabutton.swf"
 flash $A/UploaderApp.as "$CLIENTS/uploader.swf"
 flash $A/VideoPlayerApp.as "$CLIENTS/videoplayer.swf"
 flash $A/AudioPlayerApp.as "$CLIENTS/audioplayer.swf"
+flash projects/whirledmap/src/as/map.mxml "$CLIENTS/whirledmap.swf" \
+    "-compiler.source-path+=projects/whirledmap/src/as,projects/whirledmap/rsrc/{locale}/i18n"
 flash $A/MediaStub.as "$BUILD/MediaStub.swf"
 
 step "Building the web pages (this is the longest step)"

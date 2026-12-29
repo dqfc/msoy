@@ -29,7 +29,8 @@ public class MediaUploadUtil
         servlet :String, authToken :String,
         mediaIds :String = null, filename :String = null, media :ByteArray = null) :URLRequest
     {
-        const BOUNDARY :String = "ooo-UmDoodleGotSomeData-ooo";
+        // Ruffle makes the content type lower case, so this has to be
+        const BOUNDARY :String = "ooo-umdoodlegotsomedata-ooo";
         var request :URLRequest = new URLRequest(DeploymentConfig.serverURL + servlet);
         request.contentType = "multipart/form-data; boundary=" + BOUNDARY;
         request.method = URLRequestMethod.POST;
@@ -44,7 +45,7 @@ public class MediaUploadUtil
                 "Content-Disposition: form-data; name=\"auth\"\r\n\r\n" +
                 authToken + "\r\n--" + BOUNDARY + "\r\n" +
                 "Content-Disposition: form-data; name=\"" + mediaIds + "\"; " +
-                "filename=\"" + filename + "\"\r\n" +
+                "filename=\"" + filename.replace(/["\r\n]/g, "_") + "\"\r\n" +
                 "Content-Type: " + mimeType + "\r\n\r\n");
             body.writeBytes(media);
             body.writeUTFBytes("\r\n--" + BOUNDARY + "--\r\n");

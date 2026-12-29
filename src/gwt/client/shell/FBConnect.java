@@ -116,10 +116,21 @@ public class FBConnect
     }-*/;
 
     /**
-     * Calls onReady when the fbhelper script has finished loading.
+     * Returns whether this server is set up to work with Facebook. If not, fbhelper is empty.
+     */
+    public static native boolean isAvailable () /*-{
+        return "FB_GetKey" in $wnd.top;
+    }-*/;
+
+    /**
+     * Calls onReady when the fbhelper script has finished loading. Doesn't call it at all if this
+     * server isn't set up to work with Facebook.
      */
     public static native void waitFor (AsyncCallback<Void> onReady) /*-{
         var onload = function () {
+            if (!("FB_GetKey" in $wnd.top)) {
+                return;
+            }
             onReady.@com.google.gwt.user.client.rpc.AsyncCallback::onSuccess(Ljava/lang/Object;)();
         };
 

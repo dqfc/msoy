@@ -51,7 +51,7 @@ public class LogonPanel extends SmartTable
         action.addClickHandler(onAction);
 
         String who = CookieUtil.get(CookieNames.WHO);
-        if (who != null && !MemberMailUtil.isPermaguest(who)) {
+        if (who != null && !MemberMailUtil.isPlaceholderAddress(who)) {
             email.setText(who);
             // since our email is already filled in, we can focus the password field; note: we
             // don't focus the email field by default because we rely on the unfocused state

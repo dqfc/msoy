@@ -23,13 +23,14 @@ public class MemberMailUtil
     /** Regular expressions that match our various placeholder addresses. */
     public static final String[] PLACEHOLDER_PATTERNS = {
         "[0-9]+@facebook.com",
+        "[0-9]+@discord.com",
         PERMAGUEST_EMAIL_PATTERN,
     };
 
     /**
      * Returns true if the supplied email address is a placeholder, false otherwise. Placeholder
      * addresses are used when we have no email address from the user because their account was
-     * auto-created (using an external authentication source like Facebook, or because they are a
+     * auto-created (using an external authentication source like Facebook or Discord, or because they are a
      * permaguest).
      */
     public static boolean isPlaceholderAddress (String email)

@@ -47,6 +47,7 @@ public class FBLogonPanel extends FlowPanel
             }
         });
         add(_button);
+        setVisible(FBConnect.isAvailable());
     }
 
     protected void initiateFacebookLogon ()

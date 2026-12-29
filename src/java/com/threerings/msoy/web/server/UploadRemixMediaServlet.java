@@ -3,14 +3,19 @@
 
 package com.threerings.msoy.web.server;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintWriter;
 
 import org.apache.commons.fileupload.FileUploadException;
 
+import com.google.inject.Inject;
+
 import com.samskivert.io.StreamUtil;
 
 // import com.threerings.msoy.data.all.CloudfrontMediaDesc;
+import com.threerings.msoy.data.all.MediaMimeTypes;
 import com.threerings.msoy.server.MediaDescFactory;
 import com.threerings.msoy.web.server.UploadUtil.MediaInfo;
 
@@ -21,14 +26,39 @@ import com.threerings.msoy.web.server.UploadUtil.MediaInfo;
 public class UploadRemixMediaServlet extends AbstractUploadServlet
 {
     @Override
+    protected void validateContent (UploadContext ctx)
+    {
+        // handleFileItems does this, as we make an exception for pictures turned into avatars
+    }
+
+    @Override
     protected void handleFileItems (UploadContext ctx)
         throws IOException, FileUploadException, AccessDeniedException
     {
-        UploadFile uploadFile = new FileItemUploadFile(ctx.file);
+        UploadFile uploadFile;
+        if (!mayUploadFlash(ctx) && isFlash(ctx.file)) {
+            final byte[] data = _checker.clean(ctx.file.getInputStream());
+            if (data == null) {
+                throw new AccessDeniedException(
+                    "Only support staff may upload Flash [who=" + ctx.memrec.who() + "].");
+            }
+            uploadFile = new UploadFile() {
+                public byte getMimeType () {
+                    return MediaMimeTypes.APPLICATION_ZIP;
+                }
+                public InputStream getInputStream () {
+                    return new ByteArrayInputStream(data);
+                }
+                public String getOriginalName () {
+                    return "datapack.zip";
+                }
+            };
+        } else {
+            uploadFile = new FileItemUploadFile(ctx.file);
+        }
 
         String hash = uploadFile.getHash();
         checkBlacklist(hash);
-        validateMediaType(ctx, uploadFile.getMimeType());
 
         MediaInfo info = new MediaInfo(hash, uploadFile.getMimeType());
 
@@ -56,4 +86,6 @@ public class UploadRemixMediaServlet extends AbstractUploadServlet
     {
         return 10 * MEGABYTE;
     }
+
+    @Inject protected RemixChecker _checker;
 }

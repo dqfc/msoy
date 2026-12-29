@@ -417,27 +417,6 @@ public class MsoyAuthenticator extends Authenticator
         return record.warning;
     }
 
-    /**
-     * Validates the supplied external credentials, usually by computing some signature on the
-     * credential information and comparing that to a supplied signature.
-     *
-     * @exception ServiceException thrown if the supplied credentials are not valid.
-     */
-    protected void validateExternalCreds (ExternalCreds creds)
-        throws ServiceException
-    {
-        switch (creds.getSite().auther) {
-        case FACEBOOK:
-            // FacebookCreds fbcreds = (FacebookCreds)creds;
-            // TODO: validate creds
-            break;
-
-        default:
-            log.warning("Asked to auth using unsupported external source", "creds", creds);
-            throw new ServiceException(MsoyAuthCodes.SERVER_ERROR);
-        }
-    }
-
     // our dependencies
     @Inject protected AccountLogic _accountLogic;
     @Inject protected AppRepository _appRepo;

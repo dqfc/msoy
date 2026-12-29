@@ -79,6 +79,15 @@ public class MailSender
         cycle.addComponent(this);
     }
 
+    protected void execute (Runnable task)
+    {
+        if (ServerConfig.sendMail) {
+            _executor.execute(task);
+        } else {
+            log.info("Not sending mail, there is no mail server", "task", task.getClass());
+        }
+    }
+
     // from Lifecycle.ShutdownComponent
     public void shutdown ()
     {
@@ -119,7 +128,7 @@ public class MailSender
     {
         // skip emails to placeholder addresses
         if (!isPlaceholderAddress(recip)) {
-            _executor.execute(new TemplateMailTask(initer, recip, sender, template, params));
+            execute(new TemplateMailTask(initer, recip, sender, template, params));
         } else {
             log.info("Dropping template message", "recip", recip, "template", template,
                      "why", "recipient");
@@ -142,7 +151,7 @@ public class MailSender
                           String[] headers, String subject, String body)
     {
         if (shouldDeliver(initer)) {
-            _executor.execute(new SpamTask(recips, sender, headers, subject, body));
+            execute(new SpamTask(recips, sender, headers, subject, body));
         } else {
             log.info("Dropping spam message", "subject", subject);
         }
@@ -156,7 +165,7 @@ public class MailSender
     public void sendEmail (By initer, String recip, String sender, String subject, String body)
     {
         if (!isPlaceholderAddress(recip) && shouldDeliver(initer)) {
-            _executor.execute(new MailTask(recip, sender, subject, body));
+            execute(new MailTask(recip, sender, subject, body));
         } else {
             log.info("Dropping plain message", "recip", recip, "subject", subject);
         }

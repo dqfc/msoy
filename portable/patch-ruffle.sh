@@ -13,4 +13,7 @@ perl -0pi -e '
     # there is one of the first, and one of each of the others for each of the two kinds of browser
     die "This is not the version of Ruffle we know how to make safe ($calls, $visits, $opens)\n"
         unless $calls == 1 && $visits == 2 && $opens == 2 && !/new Function\(/;
+
+    # without a graphics card, Ruffle warns that it may be slow; once is enough, not on each button
+    s/openHardwareAccelerationModal\(\)\{/$&if(this.container.clientHeight<200)return;/;
 ' "$1"

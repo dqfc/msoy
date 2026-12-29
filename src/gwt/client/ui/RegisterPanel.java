@@ -8,8 +8,6 @@ import java.util.Date;
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.event.dom.client.ClickEvent;
 import com.google.gwt.event.dom.client.ClickHandler;
-import com.google.gwt.user.client.Command;
-import com.google.gwt.user.client.DeferredCommand;
 import com.google.gwt.user.client.ui.ButtonBase;
 import com.google.gwt.user.client.ui.CheckBox;
 import com.google.gwt.user.client.ui.FlowPanel;
@@ -30,7 +28,6 @@ import com.threerings.msoy.data.all.DeploymentConfig;
 import com.threerings.msoy.data.all.MemberMailUtil;
 import com.threerings.msoy.data.all.MemberName;
 import com.threerings.msoy.web.gwt.AccountInfo;
-import com.threerings.msoy.web.gwt.CaptchaException;
 import com.threerings.msoy.web.gwt.Invitation;
 import com.threerings.msoy.web.gwt.RegisterInfo;
 import com.threerings.msoy.web.gwt.WebUserService;
@@ -40,14 +37,12 @@ import client.shell.CShell;
 import client.shell.ServerMessages;
 import client.shell.ShellMessages;
 import client.ui.MsoyUI;
+import client.util.CaptchaPanel;
 import client.util.ClickCallback;
-import client.util.RecaptchaUtil;
 
 /**
  * Displays a standard registration UI. Designed to be embedded in either the landing page or
- * account-create. Requires that the hosting page have the following JavaScript in index.html:
- *
- * <script id="recaptcha" type="text/javascript"></script>
+ * account-create.
  */
 public class RegisterPanel extends FlowPanel
 {
@@ -127,17 +122,8 @@ public class RegisterPanel extends FlowPanel
 
         SmartTable regi = new SmartTable(0, 5);
 
-        regi.setText(0, 0, _cmsgs.regiRegSecurity(), 2);
-        if (RecaptchaUtil.isEnabled()) {
-            regi.setWidget(1, 0, RecaptchaUtil.createDiv("recaptchaDiv"), 2);
-            DeferredCommand.addCommand(new Command() { // delay init until div is added to DOM
-                public void execute () {
-                    RecaptchaUtil.init("recaptchaDiv");
-                }
-            });
-        } else {
-            regi.setText(1, 0, "CAPTCHA not enabled.", 2, "NoCaptcha");
-        }
+        _captcha = new CaptchaPanel();
+        regi.setWidget(1, 0, _captcha, 2);
         final CheckBox tosBox = new CheckBox(_cmsgs.regiRegTOS(), true);
         regi.setWidget(2, 0, tosBox, 2);
 
@@ -155,6 +141,11 @@ public class RegisterPanel extends FlowPanel
         // create our click callback that handles the actual registation process
         new ClickCallback<WebUserService.RegisterData>(doCreate) {
             @Override protected boolean callService () {
+                if (_captcha.needsAnswer()) {
+                    MsoyUI.errorNear(_cmsgs.regiMustCaptcha(), _captcha);
+                    _captcha.focus();
+                    return false;
+                }
                 if (!tosBox.getValue()) {
                     MsoyUI.errorNear(_cmsgs.regiMustTOS(), tosBox);
                     return false;
@@ -169,12 +160,7 @@ public class RegisterPanel extends FlowPanel
             }
 
             @Override protected void reportFailure (Throwable cause) {
-                if (RecaptchaUtil.isEnabled()) {
-                    RecaptchaUtil.reload();
-                    if (cause instanceof CaptchaException) {
-                        RecaptchaUtil.focus();
-                    }
-                }
+                _captcha.reload();
                 super.reportFailure(cause);
             }
         };
@@ -206,8 +192,8 @@ public class RegisterPanel extends FlowPanel
         info.inviteId = (invite == null) ? null : invite.inviteId;
         info.permaguestId = CShell.isPermaguest() ? CShell.getMemberId() : 0;
         info.visitor = CShell.frame.getVisitorInfo();
-        info.captchaChallenge = RecaptchaUtil.isEnabled() ? RecaptchaUtil.getChallenge() : null;
-        info.captchaResponse = RecaptchaUtil.isEnabled() ? RecaptchaUtil.getResponse() : null;
+        info.captchaChallenge = _captcha.getId();
+        info.captchaResponse = _captcha.getAnswer();
         return info;
     }
 
@@ -278,6 +264,7 @@ public class RegisterPanel extends FlowPanel
     //     protected ListBox _agelist = new ListBox();
     // }
 
+    protected CaptchaPanel _captcha;
     protected TextBox _newemail = MsoyUI.createTextBox("", MemberName.MAX_EMAIL_LENGTH, -1);
     protected PasswordTextBox _newpass = new PasswordTextBox();
     protected NumberTextBox _birthdate = NumberTextBox.newIntBox(2);

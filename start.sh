@@ -25,6 +25,7 @@ dev_deployment = false
 server_url = $SERVER_URL
 server_host = $SERVER_HOST
 server_ports = $WORLD_PORT
+server_bind_host = 127.0.0.1
 http_port = $HTTP_PORT
 web_socket_port = $WEB_SOCKET_PORT
 server_secret = $(cat "$RUN/server-secret")
@@ -34,6 +35,10 @@ media_url = ${SERVER_URL}media/
 static_media_url = ${SERVER_URL}media/static/
 toybox.resource_dir = $ROOT/pages/media
 open_flash_uploads = $OPEN_FLASH_UPLOADS
+captcha = $CAPTCHA
+discord_id = $DISCORD_ID
+discord_secret = $DISCORD_SECRET
+send_mail = $([ -n "$MAIL_SERVER" ] && echo true || echo false)
 from_address = $MAIL_FROM
 agents_address = $MAIL_FROM
 cashout_address = $MAIL_FROM
@@ -57,7 +62,7 @@ done
 CLASSPATH_="$DIST:$DIST/classes:$LIBS/server/*:$ROOT/lib/*:$ROOT/lib/aperture/*"
 cd "$ROOT"
 setsid nohup "$ROOT/portable/supervise.sh" "-Xmx$MEMORY" -cp "$CLASSPATH_" \
-    "-Dhostname=127.0.0.1" -Dnode=msoy1 -Dis_node=true "-Dmail.smtp.host=$MAIL_SERVER" \
+    "-Dhostname=127.0.0.1" -Dnode=msoy1 -Dis_node=true "-Dmail.smtp.host=${MAIL_SERVER:-localhost}" \
     "-Dwhirled.logs=$LOGS" -Dlog4j.configuration=log4j.properties \
     -Dorg.apache.commons.logging.Log=org.apache.commons.logging.impl.Log4JLogger \
     -Dcom.samskivert.depot.verifyschema=true -Dcom.samskivert.depot.pg83=true \

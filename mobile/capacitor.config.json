@@ -1,0 +1,17 @@
+{
+  "appId": "com.example.whirled",
+  "appName": "My Whirled",
+  "webDir": "www",
+  "server": {
+    "url": "https://whirled.example.com",
+    "errorPath": "error.html",
+    "allowNavigation": ["discord.com"]
+  },
+  "backgroundColor": "#89C6E3",
+  "zoomEnabled": true,
+  "plugins": {
+    "SystemBars": {
+      "hidden": true
+    }
+  }
+}

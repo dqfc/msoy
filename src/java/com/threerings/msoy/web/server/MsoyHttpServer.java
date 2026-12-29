@@ -59,6 +59,7 @@ import com.threerings.msoy.data.MsoyAuthCodes;
 import com.threerings.msoy.data.all.DeploymentConfig;
 import com.threerings.msoy.edgame.gwt.EditGameService;
 import com.threerings.msoy.edgame.server.EditGameServlet;
+import com.threerings.msoy.discord.server.DiscordServlet;
 import com.threerings.msoy.facebook.gwt.FacebookService;
 import com.threerings.msoy.facebook.server.FacebookCallbackServlet;
 import com.threerings.msoy.facebook.server.FacebookInviteServlet;
@@ -339,6 +340,8 @@ public class MsoyHttpServer extends JettyPulseHttpServer
         .put(FacebookService.ENTRY_POINT, FacebookServlet.class)
         .put(RemindersService.ENTRY_POINT, RemindersServlet.class)
         .put(AppService.ENTRY_POINT, AppServlet.class)
+        .put("/captcha", CaptchaServlet.class)
+        .put("/discord/*", DiscordServlet.class)
         .put("/configsvc", MsoyConfigServlet.class)
         .put("/facebook/*", FacebookCallbackServlet.class)
         .put("/ooo", OOOXmlRpcServlet.class)

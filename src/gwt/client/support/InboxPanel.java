@@ -90,7 +90,7 @@ public class InboxPanel extends FlowPanel
         panel.add(MsoyUI.createLabel(event.subject, "supportSubject"));
         panel.add(MsoyUI.createLabel(
             CSupport.msgs.eventFrom("" + event.entered, event.sourceHandle), null));
-        panel.add(createPerson(event.source, event.source));
+        panel.add(createPerson(event.source, CSupport.msgs.eventAccount(event.source)));
         if (event.target != null) {
             panel.add(MsoyUI.createLabel(CSupport.msgs.eventAbout(), null));
             panel.add(createPerson(event.target, event.targetHandle));

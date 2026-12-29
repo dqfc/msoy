@@ -4,6 +4,7 @@
 package com.threerings.msoy.web.server;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Map;
@@ -59,6 +60,8 @@ public abstract class AbstractUploadServlet extends HttpServlet
                 internalError(rsp);
                 return;
             }
+
+            validateContent(ctx);
 
             // pass the extracted file to the concrete class
             handleFileItems(ctx);
@@ -123,24 +126,45 @@ public abstract class AbstractUploadServlet extends HttpServlet
     }
 
     /**
-     * Checks that this user may upload media of the specified type. Flash movies are programs that
-     * run in the browser of everyone who sees them. Browsers no longer have the Flash plugin, which
-     * used to wall movies off from one another, so by default we only take them from support staff.
+     * Checks that this user may upload the file they sent us. Flash movies are programs that run in
+     * the browser of everyone who sees them. Browsers no longer have the Flash plugin, which used
+     * to wall movies off from one another, so by default we only take them from support staff.
      */
-    protected void validateMediaType (UploadContext ctx, byte mimeType)
-        throws AccessDeniedException
+    protected void validateContent (UploadContext ctx)
+        throws IOException, AccessDeniedException
     {
-        switch (mimeType) {
+        if (!mayUploadFlash(ctx) && isFlash(ctx.file)) {
+            throw new AccessDeniedException(
+                "Only support staff may upload Flash [who=" + ctx.memrec.who() + "].");
+        }
+    }
+
+    protected boolean mayUploadFlash (UploadContext ctx)
+    {
+        return ServerConfig.openFlashUploads || ctx.memrec.isSupport();
+    }
+
+    /**
+     * Returns whether this file is, or could be used as, a Flash movie or a package of them. Flash
+     * plays a movie no matter what it's called, so we look at what's inside as well.
+     */
+    protected static boolean isFlash (FileItem file)
+        throws IOException
+    {
+        switch (new FileItemUploadFile(file).getMimeType()) {
         case MediaMimeTypes.APPLICATION_SHOCKWAVE_FLASH:
         case MediaMimeTypes.APPLICATION_ZIP: // remixable movies
         case MediaMimeTypes.APPLICATION_ZIP_NOREMIX:
         case MediaMimeTypes.APPLICATION_JAVA_ARCHIVE:
         case MediaMimeTypes.COMPILED_ACTIONSCRIPT_LIBRARY:
-            if (!ServerConfig.openFlashUploads && !ctx.memrec.isSupport()) {
-                throw new AccessDeniedException(
-                    "Only support staff may upload Flash [who=" + ctx.memrec.who() + "].");
-            }
-            break;
+            return true;
+        }
+        InputStream in = file.getInputStream();
+        try {
+            int one = in.read(), two = in.read(), three = in.read();
+            return (two == 'W' && three == 'S') || (one == 'P' && two == 'K');
+        } finally {
+            StreamUtil.close(in);
         }
     }
 

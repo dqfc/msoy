@@ -18,6 +18,16 @@ MEMORY=512M
 # only turn this on if you trust everyone who has an account. Pictures and music are always fine.
 OPEN_FLASH_UPLOADS=false
 
+# Whether people have to type the distorted letters in a picture when they sign up. That keeps out
+# programs that make accounts by the thousand.
+CAPTCHA=true
+
+# With these, people can log on with their Discord account. README.md tells you how to get them.
+#DISCORD_ID=
+#DISCORD_SECRET=
+
 # The mail server used for things like forgotten passwords, and the address that mail comes from.
-MAIL_SERVER=localhost
+# With a mail server, new members have to confirm their email address before they can write in
+# forums or start groups. Without one, there is no mail, so they can do that right away.
+#MAIL_SERVER=localhost
 #MAIL_FROM="My Whirled <whirled@example.com>"

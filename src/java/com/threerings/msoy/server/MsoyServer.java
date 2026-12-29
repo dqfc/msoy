@@ -360,6 +360,12 @@ public class MsoyServer extends MsoyBaseServer
         return ServerConfig.serverPorts;
     }
 
+    @Override // from PresentsServer
+    protected String getBindHostname ()
+    {
+        return ServerConfig.serverBindHost;
+    }
+
     /**
      * Creates a connection to the AMQP server based on the configuration settings.
      */

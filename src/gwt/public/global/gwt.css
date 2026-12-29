@@ -1563,11 +1563,18 @@ img, embed, applet, object {
   width: 100px;
 }
 
-.register .NoCaptcha {
-  width: 318px;
-  height: 129px;
-  text-align: center;
-  border: 1px solid;
+.Captcha img {
+  display: block;
+  margin: 5px 0;
+  max-width: 100%;
+}
+.Captcha input {
+  width: 160px;
+  margin-right: 10px;
+  text-transform: uppercase;
+}
+.Captcha .actionLabel {
+  display: inline;
 }
 
 .register .AdWordsFrame {

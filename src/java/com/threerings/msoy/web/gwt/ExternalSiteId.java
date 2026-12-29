@@ -22,7 +22,8 @@ public class ExternalSiteId
     {
         FACEBOOK(1),
         OPEN_SOCIAL(2),
-        OPEN_ID(3);
+        OPEN_ID(3),
+        DISCORD(4);
 
         // from ByteEnum
         public byte toByte () {
@@ -42,6 +43,9 @@ public class ExternalSiteId
     /** This is a special site for FB connect. We need to find a way of sending the this to the
      * client from the database rather than hardwiring the app id to "1". */
     public static final ExternalSiteId FB_CONNECT_DEFAULT = facebookApp(1);
+
+    /** There's only one of these, as our server has at most one Discord application. */
+    public static final ExternalSiteId DISCORD = new ExternalSiteId(Auther.DISCORD, 1);
 
     /**
      * Creates a site identifier for the given facebook-integrated game.

@@ -39,6 +39,7 @@ import com.threerings.msoy.web.gwt.WebUserService;
 import com.threerings.msoy.web.gwt.WebUserServiceAsync;
 
 import client.shell.CShell;
+import client.shell.DiscordConnect;
 import client.shell.FBConnect;
 import client.shell.FullLogonPanel;
 import client.shell.ShellMessages;
@@ -86,7 +87,12 @@ public class EditAccountPanel extends FlowPanel
         add(new TongueBox(_msgs.editPrefsHeader(), makePrefsSection()));
         add(new TongueBox(_msgs.editRealNameHeader(), makeRealNameSection()));
         add(new TongueBox(_msgs.editPasswordHeader(), makeChangePasswordSection()));
-        add(new TongueBox(_msgs.fbconnectHeader(), makeFacebookConnectSection()));
+        if (FBConnect.isAvailable()) {
+            add(new TongueBox(_msgs.fbconnectHeader(), makeFacebookConnectSection()));
+        }
+        if (DiscordConnect.isAvailable()) {
+            add(new TongueBox(_msgs.discordHeader(), makeDiscordSection()));
+        }
         add(new TongueBox(_msgs.charitiesHeader(), makeCharitySection()));
         add(new TongueBox(_msgs.deleteRequestHeader(), makeDeleteSection()));
     }
@@ -353,6 +359,19 @@ public class EditAccountPanel extends FlowPanel
                 });
             }
         }), 1, "FBLink");
+        return table;
+    }
+
+    protected Widget makeDiscordSection ()
+    {
+        SmartTable table = new SmartTable(0, 10);
+        if (_accountInfo.hasAuther(ExternalSiteId.Auther.DISCORD)) {
+            table.setText(0, 0, _msgs.discordActive());
+            return table;
+        }
+        table.setText(0, 0, _msgs.discordWhy(), 2, "Info");
+        table.setText(1, 0, _msgs.fbconnectLink(), 1, "rightLabel");
+        table.setWidget(1, 1, DiscordConnect.createButton(true), 1, "FBLink");
         return table;
     }
 

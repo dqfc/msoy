@@ -46,7 +46,10 @@ load_settings () {
     DATABASE_PORT=47654
     MEMORY=512M
     OPEN_FLASH_UPLOADS=false
-    MAIL_SERVER=localhost
+    CAPTCHA=true
+    DISCORD_ID=""
+    DISCORD_SECRET=""
+    MAIL_SERVER=""
     MAIL_FROM=""
     # shellcheck disable=SC1090
     [ -f "$CONF" ] && . "$CONF"

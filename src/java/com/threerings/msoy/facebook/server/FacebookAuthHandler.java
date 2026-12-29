@@ -4,11 +4,21 @@
 package com.threerings.msoy.facebook.server;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 import java.sql.Date;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+import org.apache.commons.codec.binary.Base64;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import com.restfb.DefaultFacebookClient;
 import com.restfb.types.User;
@@ -23,6 +33,7 @@ import com.threerings.orth.data.MediaDescSize;
 
 import com.threerings.web.gwt.ServiceException;
 
+import com.threerings.msoy.facebook.server.persist.FacebookRepository;
 import com.threerings.msoy.profile.gwt.Profile;
 import com.threerings.msoy.server.ExternalAuthHandler;
 import com.threerings.msoy.web.gwt.ExternalCreds;
@@ -51,8 +62,65 @@ public class FacebookAuthHandler extends ExternalAuthHandler
     public void validateCredentials (ExternalCreds creds)
         throws ServiceException
     {
-        // FacebookCreds fbcreds = (FacebookCreds)creds;
-        // TODO: validate creds
+        Integer appId = creds.getSite().getFacebookAppId();
+        if (creds instanceof FacebookCreds) {
+            // the browser gets this from Facebook, signed with the secret that only we also know
+            if (appId == null) { // our pages don't know which app they're using
+                appId = _faceLogic.getDefaultGamesSite().getFacebookAppId();
+            }
+            String secret = (appId == null) ? null : _faceRepo.loadAppFacebookInfo(appId).appSecret;
+            String userId = getSignedUserId(((FacebookCreds)creds).signedRequest, secret);
+            if (userId != null && userId.equals(creds.getUserId())) {
+                return;
+            }
+        } else if (creds instanceof FacebookAppCreds) {
+            // FacebookCallbackServlet checked the signature, and browsers can't know the secret
+            Integer gameId = creds.getSite().getFacebookGameId();
+            String secret = (appId != null) ? _faceRepo.loadAppFacebookInfo(appId).appSecret :
+                (gameId != null) ? _faceRepo.loadGameFacebookInfo(gameId).appSecret : null;
+            if (!StringUtil.isBlank(secret) &&
+                    secret.equals(((FacebookAppCreds)creds).appSecret)) {
+                return;
+            }
+        }
+        log.warning("Refusing Facebook credentials", "site", creds.getSite(),
+            "userId", creds.getUserId());
+        throw new ServiceException(ServiceCodes.E_ACCESS_DENIED);
+    }
+
+    /**
+     * Returns the id of the user that this signed request from Facebook is about, or null if it
+     * wasn't signed with our secret.
+     */
+    public static String getSignedUserId (String signedRequest, String secret)
+    {
+        int dot = (signedRequest == null) ? -1 : signedRequest.indexOf('.');
+        if (dot == -1 || StringUtil.isBlank(secret)) {
+            return null;
+        }
+        try {
+            String payload = signedRequest.substring(dot + 1);
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secret.getBytes("UTF-8"), "HmacSHA256"));
+            if (!MessageDigest.isEqual(mac.doFinal(payload.getBytes("UTF-8")),
+                                       decode(signedRequest.substring(0, dot)))) {
+                return null;
+            }
+            return new JSONObject(new String(decode(payload), "UTF-8")).getString("user_id");
+        } catch (GeneralSecurityException gse) {
+            throw new RuntimeException(gse);
+        } catch (UnsupportedEncodingException uee) {
+            throw new RuntimeException(uee);
+        } catch (JSONException je) {
+            return null;
+        }
+    }
+
+    protected static byte[] decode (String base64url)
+        throws UnsupportedEncodingException
+    {
+        return Base64.decodeBase64(
+            base64url.replace('-', '+').replace('_', '/').getBytes("US-ASCII"));
     }
 
     @Override // from ExternalAuthHandler
@@ -104,4 +172,5 @@ public class FacebookAuthHandler extends ExternalAuthHandler
     }
 
     @Inject protected FacebookLogic _faceLogic;
+    @Inject protected FacebookRepository _faceRepo;
 }

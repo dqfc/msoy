@@ -1,6 +1,8 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
+  <!-- phones: show the whole width, as the pages are laid out for a computer screen -->
+  <meta name="viewport" content="width=1100">
   <title>Whirled</title>
   <meta content="Play games, make friends, explore, chat, shop and create all in your own Whirled."
         name="description"/>
@@ -12,6 +14,7 @@
       var _gaq = []; // our pages note events here; nothing collects them
   </script>
   <script type="text/javascript" src="/js/flash.js"></script>
+  <script type="text/javascript" src="/discord/status.js"></script>
   <script type="text/javascript" src="/js/ruffle/ruffle.js"></script>
 </head>
 

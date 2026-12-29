@@ -25,6 +25,7 @@ public class RegisterInfo
     public int permaguestId;
     public VisitorInfo visitor;
 
+    /** The id of the captcha that the user got, and what they typed. */
     public String captchaChallenge;
     public String captchaResponse;
 }
