@@ -3,6 +3,7 @@
 
 package com.threerings.msoy.web.server;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
@@ -61,6 +62,7 @@ public abstract class AbstractUploadServlet extends HttpServlet
                 return;
             }
 
+            ctx.uploadFile = new FileItemUploadFile(ctx.file);
             validateContent(ctx);
 
             // pass the extracted file to the concrete class
@@ -128,14 +130,29 @@ public abstract class AbstractUploadServlet extends HttpServlet
     /**
      * Checks that this user may upload the file they sent us. Flash movies are programs that run in
      * the browser of everyone who sees them. Browsers no longer have the Flash plugin, which used
-     * to wall movies off from one another, so by default we only take them from support staff.
+     * to wall movies off from one another, so by default we only take them from support staff. The
+     * exception is a picture made into an avatar, which is a package with a movie of our own.
      */
     protected void validateContent (UploadContext ctx)
         throws IOException, AccessDeniedException
     {
         if (!mayUploadFlash(ctx) && isFlash(ctx.file)) {
-            throw new AccessDeniedException(
-                "Only support staff may upload Flash [who=" + ctx.memrec.who() + "].");
+            final byte[] data = _checker.clean(ctx.file.getInputStream());
+            if (data == null) {
+                throw new AccessDeniedException(
+                    "Only support staff may upload Flash [who=" + ctx.memrec.who() + "].");
+            }
+            ctx.uploadFile = new UploadFile() {
+                public byte getMimeType () {
+                    return MediaMimeTypes.APPLICATION_ZIP;
+                }
+                public InputStream getInputStream () {
+                    return new ByteArrayInputStream(data);
+                }
+                public String getOriginalName () {
+                    return "datapack.zip";
+                }
+            };
         }
     }
 
@@ -338,6 +355,9 @@ public abstract class AbstractUploadServlet extends HttpServlet
 
         public FileItem file;
 
+        /** What to publish: the file above, or a cleaned version of it. */
+        public UploadFile uploadFile;
+
         public FileItem[] allItems;
 
         public Map<String, String> formFields;
@@ -374,6 +394,7 @@ public abstract class AbstractUploadServlet extends HttpServlet
     // our dependencies
     @Inject protected MediaBlacklistRepository _blacklistRepo;
     @Inject protected MemberHelper _mhelper;
+    @Inject protected RemixChecker _checker;
 
     protected static final int MEGABYTE = 1024 * 1024;
 }

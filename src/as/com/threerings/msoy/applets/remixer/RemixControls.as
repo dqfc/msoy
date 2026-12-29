@@ -424,16 +424,22 @@ public class RemixControls extends HBox
         var result :Object = uploader.getResult();
         uploader.close();
 
+        var accepted :Boolean = false;
         if (ExternalInterface.available) {
             var forcedType :int = int(_params["forceMimeType"]);
 
             for (var mediaId :String in result) {
+                accepted = true;
                 var data :Object = result[mediaId];
                 var mimeType :int = (forcedType == MediaMimeTypes.INVALID_MIME_TYPE) ?
                     data.mimeType : forcedType;
                 ExternalInterface.call("setHash", mediaId, "", data.hash, mimeType,
                     data.constraint, /*data.expiration, data.signature,*/ data.width, data.height);
             }
+        }
+        if (!accepted) { // let them change it or give up
+            _saveBtn.enabled = true;
+            _cancelBtn.enabled = true;
         }
     }
 

@@ -64,7 +64,7 @@ public class MediaUploadUtil
     }
 
     /**
-     * Parse the result of an upload.
+     * Parse the result of an upload. It's empty if the server didn't accept the file.
      * Return the result of the upload, as an Object containing, as keys, each of the
      * semicolon-separated mediaIds specified in upload. Each value is another Object, containing:
      * {
@@ -85,6 +85,9 @@ public class MediaUploadUtil
                 continue;
             }
             var bits :Array = section.split(" ");
+            if (bits.length < 7 || String(bits[2]).search(/^[0-9a-f]{40}$/) != 0) {
+                continue; // it's a web page that tells us no
+            }
             result[bits[0]] = {
                 filename: bits[1],
                 hash: bits[2],

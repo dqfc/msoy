@@ -255,8 +255,9 @@ are always fine, and everyone can have Whirled turn a picture into a simple avat
   part ran on software from Adobe that isn't available any more.
 * **Some Flash movies.** Ruffle understands most of them, but not all.
 * **Whirled rooms embedded in other websites**.
-* **Logging on with Facebook** hasn't been tried since this was made to run again. The button only
-  shows if you set it up.
+* **Logging on with Facebook** needs work. The code is from 2011, and Facebook has changed since. It
+  hasn't been tried with a real Facebook app, and probably can't make accounts for new people. The
+  button only shows if you set it up.
 
 ### Support requests
 

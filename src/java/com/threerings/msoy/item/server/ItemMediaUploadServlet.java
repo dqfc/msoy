@@ -39,8 +39,7 @@ public class ItemMediaUploadServlet extends AbstractUploadServlet
     protected void handleFileItems (UploadContext ctx)
         throws IOException, FileUploadException, AccessDeniedException
     {
-        // wrap the FileItem in an UploadFile for publishing
-        UploadFile uploadFile = new FileItemUploadFile(ctx.file);
+        UploadFile uploadFile = ctx.uploadFile;
         String hash = uploadFile.getHash();
 
         checkBlacklist(hash);

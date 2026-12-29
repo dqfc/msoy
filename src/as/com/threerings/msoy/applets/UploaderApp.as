@@ -137,9 +137,6 @@ public class UploaderApp extends Sprite
             var result :Object = MediaUploadUtil.parseResult(event.data);
             for (var mediaId :String in result) {
                 var data :Object = result[mediaId];
-                if (String(data.hash).search(/^[0-9a-f]{40}$/) != 0) {
-                    continue; // it's a web page that says no
-                }
                 accepted = true;
                 ExternalInterface.call("setHash", mediaId, _fileRef.name, data.hash, data.mimeType,
                     data.constraint, /*data.expiration, data.signature,*/ data.width, data.height);
