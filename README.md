@@ -74,6 +74,7 @@ an *Admin* link at the top of the page.
 | `msoy config`         | Opens the [settings](#settings) in nano                               |
 | `msoy update`         | [Gets the latest version](#update-it)                                 |
 | `msoy password EMAIL` | Gives someone a new password                                          |
+| `msoy games`          | Shows the [games](#games) you can add, and adds them                   |
 | `msoy backup`         | [Saves everything in one file](#back-it-up)                           |
 | `msoy restore FILE`   | Puts it back                                                          |
 | `msoy autostart on`   | [Starts Whirled along with the computer](#start-it-with-the-computer) |
@@ -271,9 +272,25 @@ are always fine, and everyone can have Whirled turn a picture into a simple avat
 
 ### Games
 
-A new server has no games. Whoever has a game made for Whirled can add it at `#edgames-m`, for example
-`http://localhost:8080/#edgames-m`. To try that out, the Whirled SDK in `data/whirled_sdk_0.67.zip`
-has a tic-tac-toe for two players, in `whirled/examples/games/tictactoe`.
+A new server has no games, but you can add some classics that Three Rings made for Whirled, such as
+Corpse Craft and Dictionary Attack. `msoy games` shows them, and this adds two, or all of them:
+
+```
+msoy games add corpse-craft reversi
+msoy games add all
+```
+
+This takes less than a minute. It gets their source code from [Three Rings' archive][games], builds
+them, restarts Whirled and puts them on the *Games* page. The archive doesn't say what you may do
+with the games: it has no license of its own, unlike Whirled, which it was split off from in 2007. If
+that matters to you, ask Grey Havens, who published both.
+
+Trophies aren't included; you can add those at `#edgames-m`. Two games in the archive are left out on
+purpose. Laws & Disorder belongs to somebody else, who allowed Three Rings to use it on whirled.com
+only. Locksmith was never finished after a rewrite, so it can't be played.
+
+Whoever has a game made for Whirled can add it at `#edgames-m`, for example
+`http://localhost:8080/#edgames-m`.
 
 Many multiplayer games have a part that runs on the server, which keeps the score and stops people
 from cheating. That part is a file that ends in `.abc`, and you add it on the game's *Code* tab.
@@ -339,4 +356,5 @@ folder that has been set up.
 [Caddy]: https://caddyserver.com/
 [GWT]: https://www.gwtproject.org/
 [Ruffle]: https://ruffle.rs/
+[games]: https://github.com/greyhavens/whirled-projects
 [Thane]: https://github.com/greyhavens/thane

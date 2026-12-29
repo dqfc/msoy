@@ -6,9 +6,11 @@ package com.threerings.msoy.game.client {
 import flash.display.Loader;
 import flash.display.LoaderInfo;
 import flash.events.KeyboardEvent;
+import flash.events.MouseEvent;
 import flash.geom.Point;
 import flash.ui.Mouse;
 
+import com.whirled.game.client.GameBox;
 import com.whirled.game.client.GamePlayerList;
 import com.whirled.game.client.WhirledGamePanel;
 
@@ -258,6 +260,22 @@ public class ParlorGamePanel extends WhirledGamePanel
         if (_gameOverPanel == null) {
             _gameOverPanel = new GameOverPanel(_gctx, _rematch, _goBtn);
         }
+    }
+
+    // from WhirledGamePanel
+    override protected function configureGameView (view :GameBox) :void
+    {
+        super.configureGameView(view);
+
+        // Clicking outside of a text field takes the keyboard away from it in Flash Player, but not
+        // in Ruffle. Games only ask for the keyboard if nothing else has it, so without this they'd
+        // never get it from the chat field.
+        view.addEventListener(MouseEvent.MOUSE_DOWN, function (event :MouseEvent) :void {
+            if (view.stage != null && view.stage.focus != null &&
+                    !view.contains(view.stage.focus)) {
+                view.stage.focus = null;
+            }
+        }, true);
     }
 
     override protected function createGameContainer () :MediaContainer

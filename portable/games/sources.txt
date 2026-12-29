@@ -1,0 +1,6 @@
+# What the games are built with, on top of what's in ../sources.txt: name, commit, address. These are
+# the versions from when Three Rings last worked on the games. Newer ones don't fit any more.
+flashbang d7bd0d5e16c0d6defb764ad8b4ed6548aa250a53 https://codeload.github.com/threerings/flashbang/tar.gz
+aspirin f7b61d267c20acda6395afb32da5e139faa71bc7 https://codeload.github.com/threerings/aspirin/tar.gz
+# the games themselves; we only get the folders that we need
+whirled-projects 83fa8a94a4eda97e392a7d40b3a9e01e67878c28 https://github.com/greyhavens/whirled-projects.git

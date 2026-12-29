@@ -78,6 +78,7 @@ import com.threerings.msoy.chat.server.MsoyChatChannelManager;
 import com.threerings.msoy.data.all.DeploymentConfig;
 import com.threerings.msoy.data.all.MemberName;
 import com.threerings.msoy.game.data.MsoyUserIdentifier;
+import com.threerings.msoy.game.server.GameInstaller;
 import com.threerings.msoy.game.server.GameGameRegistry;
 import com.threerings.msoy.game.server.WorldGameRegistry;
 import com.threerings.msoy.game.server.persist.MsoyGameCookieRepository;
@@ -201,6 +202,7 @@ public class MsoyServer extends MsoyBaseServer
         // make sure the first account belongs to whoever runs this server
         createRootAccount();
         changePassword();
+        _gameInstaller.installNewGames();
 
         // initialize our HTTP server
         _httpServer.init(new File(ServerConfig.serverRoot, "log"));
@@ -469,6 +471,9 @@ public class MsoyServer extends MsoyBaseServer
 
     /** Manages lobbies and other game bits on this server. */
     @Inject protected GameGameRegistry _ggameReg;
+
+    /** Adds games from the command line. */
+    @Inject protected GameInstaller _gameInstaller;
 
     /** Handles item-related services. */
     @Inject protected ItemManager _itemMan;

@@ -20,6 +20,8 @@ tar xzf "$file" -C "$new" --no-same-owner whirled.conf run/server-secret run/dat
     run/database pages/media 2> "$TMPDIR/restore.log" ||
     die "I couldn't unpack this. Is it a backup made by Whirled, and is there enough space on this disk?" \
         "" "$(tail -n 3 "$TMPDIR/restore.log")"
+# older backups don't have this
+tar xzf "$file" -C "$new" --no-same-owner run/games 2>/dev/null || true
 [ -f "$new/run/database/PG_VERSION" ] || die "There's no database in this backup."
 
 if [ -d "$DB" ] || [ -f "$CONF" ]; then
@@ -39,14 +41,15 @@ if whirled_running; then was_running=true; fi
 trap '' INT TERM
 rm -rf "${aside:?}"
 mkdir -p "$aside/run" "$ROOT/pages/media"
-for item in whirled.conf run/server-secret run/database-secret run/database run/first-admin.properties; do
+for item in whirled.conf run/server-secret run/database-secret run/database run/games \
+        run/first-admin.properties; do
     [ ! -e "$ROOT/$item" ] || mv "$ROOT/$item" "$aside/$item"
     [ ! -e "$new/$item" ] || mv "$new/$item" "$ROOT/$item"
 done
 chmod 644 "$CONF"
 umask 022
 # uploads are named after what's in them, so these can't get in the way of others
-cp -r "$new/pages/media/." "$ROOT/pages/media/"
+cp -R "$new/pages/media/." "$ROOT/pages/media/"
 touch "$RUN/admin-chosen" "$RUN/database-ready"
 rm -rf "${new:?}"
 trap - EXIT INT TERM

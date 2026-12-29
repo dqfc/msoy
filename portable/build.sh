@@ -67,6 +67,8 @@ compile_java "$CLASSES" "$CLASSES:$JARS" src/java "$BUILD/generated/java"
 # things that are looked up by name while the server runs
 mkdir -p "$CLASSES/rsrc/i18n/feed"
 cp -r rsrc/. "$CLASSES/rsrc/"
+mkdir -p "$CLASSES/data"
+cp -r data/dictionary "$CLASSES/data/" # the words for word games
 find src/gwt \( -name PersonMessages.properties -o -name DynamicMessages.properties \) \
     -exec cp {} "$CLASSES/rsrc/i18n/feed/" \;
 echo "resource_dir = $ROOT/pages/media" > "$CLASSES/toybox.properties"
