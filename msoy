@@ -331,7 +331,7 @@ autostart () { # [on|off]
     command -v crontab > /dev/null || die "Please install cron first:" "" "    sudo apt install cron"
     local mark="# msoy autostart: $ROOT" others current=off
     others="$(crontab -l 2>/dev/null | grep -vF -- "$mark" || true)"
-    if crontab -l 2>/dev/null | grep -qF -- "$mark"; then current=on; fi
+    [[ "$(crontab -l 2>/dev/null || true)" != *"$mark"* ]] || current=on
     case "${1:-}" in
         on)
             # an external disk may take a while to appear
