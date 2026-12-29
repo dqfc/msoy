@@ -28,6 +28,7 @@ import org.apache.mina.common.IoAcceptor;
 import com.samskivert.util.Interval;
 import com.samskivert.util.Invoker;
 import com.samskivert.util.Lifecycle;
+import com.samskivert.util.StringUtil;
 
 import com.threerings.util.Name;
 
@@ -199,6 +200,7 @@ public class MsoyServer extends MsoyBaseServer
 
         // make sure the first account belongs to whoever runs this server
         createRootAccount();
+        changePassword();
 
         // initialize our HTTP server
         _httpServer.init(new File(ServerConfig.serverRoot, "log"));
@@ -346,6 +348,35 @@ public class MsoyServer extends MsoyBaseServer
         if (!file.delete()) {
             log.warning("Please delete this file, it contains a password", "file", file);
         }
+    }
+
+    /**
+     * Changes someone's password, if <code>msoy password</code> asked for that.
+     */
+    protected void changePassword ()
+        throws Exception
+    {
+        File file = new File(ServerConfig.serverRoot, "run/new-password.properties");
+        if (!file.exists()) {
+            return;
+        }
+        Properties props = new Properties();
+        InputStream in = new FileInputStream(file);
+        try {
+            props.load(new InputStreamReader(in, "UTF-8"));
+        } finally {
+            in.close();
+        }
+        if (!file.delete()) {
+            log.warning("Please delete this file, it contains a password", "file", file);
+        }
+        MemberRecord mrec = _memberRepo.loadMember(props.getProperty("email"));
+        if (mrec == null) {
+            log.warning("Not changing a password, there's no such account.");
+            return;
+        }
+        _accountLogic.updatePassword(mrec, StringUtil.md5hex(props.getProperty("password")));
+        log.info("Changed a password from the command line", "who", mrec.who());
     }
 
     @Override // from MsoyBaseServer

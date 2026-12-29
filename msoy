@@ -1,0 +1,433 @@
+#!/bin/bash
+# Looks after a Whirled server. Run 'msoy help' to see what it can do.
+#
+# This works from anywhere: it remembers where your Whirled files are. You can copy it to a folder
+# in your PATH, or let 'msoy install' do that. A copy always hands over to the msoy that's in the
+# Whirled folder, so it never gets out of date.
+set -eu -o pipefail
+
+REPOSITORY="https://github.com/dqfc/msoy.git"
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+
+say () { printf '%s\n' "$@"; }
+die () { printf '\n' >&2; printf '%s\n' "$@" '' >&2; exit 1; }
+is_whirled () { [ -f "$1/portable/common.sh" ] && [ -f "$1/msoy" ]; }
+can_ask () { [ -t 0 ] && [ -t 1 ]; }
+ask_yes () { # question, and what enter means: y or n
+    local answer hint="[Y/n]"
+    [ "$2" = y ] || hint="[y/N]"
+    can_ask || return 1
+    read -r -p "$1 $hint " answer || return 1
+    case "${answer:-$2}" in [Yy]*) return 0 ;; *) return 1 ;; esac
+}
+
+usage () {
+    cat <<END
+Looks after your Whirled server.
+
+  msoy start            Start Whirled
+  msoy stop             Stop Whirled
+  msoy restart          Do both, for example after changing a setting
+  msoy status           Is it running, and how is it doing?
+  msoy logs [NAME]      Show what the server is doing: server, console, setup or database
+
+  msoy setup            Set Whirled up, or set it up again
+  msoy config           Change the settings
+  msoy update           Get the latest version, and go back if it doesn't work
+  msoy password EMAIL   Give someone a new password
+
+  msoy backup [FILE]    Save all accounts, rooms, uploads and settings in one file
+  msoy restore FILE     Put them back
+  msoy autostart on     Start Whirled along with the computer ('off' to stop doing that)
+
+  msoy dir [FOLDER]     Show or change where your Whirled files are
+  msoy install          Make 'msoy' work from any folder
+  msoy version          Show which version you have
+END
+}
+
+# ------- finding the Whirled folder
+
+# The folder is remembered in your home directory. With sudo, that's still yours and not root's.
+find_home () {
+    local home="${HOME:-/}"
+    if [ "$(id -u)" = 0 ] && [ "${SUDO_USER:-root}" != root ]; then
+        home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
+        unset XDG_CONFIG_HOME
+    fi
+    USER_HOME="$home"
+    REMEMBERED="${XDG_CONFIG_HOME:-$home/.config}/msoy/folder"
+}
+remember () { # folder
+    local folder
+    folder="$(dirname "$REMEMBERED")"
+    mkdir -p "$folder" 2>/dev/null && printf '%s\n' "$1" 2>/dev/null > "$REMEMBERED" ||
+        die "I couldn't write down where your Whirled files are, in $REMEMBERED"
+    if [ "$(id -u)" = 0 ]; then chown -R --reference="$USER_HOME" "$folder" || true; fi
+}
+
+# Turns what someone typed into a full path.
+full_path () {
+    local path="$1"
+    # shellcheck disable=SC2088 # it's what they typed
+    case "$path" in "~") path="$USER_HOME" ;; "~/"*) path="$USER_HOME/${path#"~/"}" ;; esac
+    realpath -m -- "$path"
+}
+
+# Makes this the Whirled folder, and downloads Whirled if it isn't there yet. Sets ROOT.
+choose_folder () { # folder
+    local folder
+    folder="$(full_path "$1")"
+    if ! is_whirled "$folder"; then
+        if [ -e "$folder" ] && { [ ! -d "$folder" ] || [ -n "$(ls -A "$folder")" ]; }; then
+            say "There's something in $folder, but it isn't a Whirled that I can use."
+            if [ -f "$folder/portable/common.sh" ]; then
+                say "It's an older version of it. To update that, run: git -C $folder pull"
+            elif is_whirled "$folder/whirled"; then
+                say "Did you mean $folder/whirled?"
+            fi
+            return 1
+        fi
+        can_ask || { say "There are no Whirled files in $folder"; return 1; }
+        say "There are no Whirled files in $folder yet."
+        ask_yes "Download them to that folder?" y || return 1
+        command -v git > /dev/null || die "Please install git first:" "" "    sudo apt install git"
+        if ! git clone "$REPOSITORY" "$folder"; then
+            say "" "That didn't work. Can you write to that folder, and is the internet connection OK?"
+            return 1
+        fi
+        is_whirled "$folder" || die "That version of Whirled is too old for this tool."
+        say ""
+    fi
+    remember "$folder"
+    ROOT="$folder"
+}
+
+ask_folder () { # suggestion
+    local answer
+    while true; do
+        read -r -e -p "Folder [$1]: " answer || exit 1
+        if choose_folder "${answer:-$1}"; then return 0; fi
+        say ""
+    done
+}
+
+find_folder () {
+    FIRST_TIME=false
+    if [ -n "${MSOY_DIR:-}" ]; then # for scripts, and for when we call ourselves
+        ROOT="$(full_path "$MSOY_DIR")"
+        is_whirled "$ROOT" || die "There are no Whirled files in $ROOT"
+        return 0
+    fi
+    ROOT="$(cat "$REMEMBERED" 2>/dev/null)" || ROOT=""
+    if [ -n "$ROOT" ]; then
+        is_whirled "$ROOT" && return 0
+        [ "${1:-}" != dir ] || return 0 # they're about to change it
+        die "Your Whirled files should be in $ROOT, but I can't find them there." \
+            "If they're on an external disk, is it connected? If you moved them, run: msoy dir"
+    fi
+    local here
+    here="$(dirname "$SELF")"
+    if ! can_ask; then
+        is_whirled "$here" || die "I don't know where your Whirled files are. Please run: msoy dir FOLDER"
+        ROOT="$here"
+        return 0
+    fi
+    FIRST_TIME=true
+    if ! is_whirled "$here"; then here="$PWD"; is_whirled "$here" || here="$PWD/whirled"; fi
+    say "Welcome to Whirled!" "" \
+        "Where are your Whirled files? If you don't have them yet, choose where they should go." \
+        "They can be on an external disk."
+    ask_folder "$here"
+    say ""
+}
+
+# ------- commands that are about this tool
+
+change_folder () { # [folder]
+    local old="$ROOT"
+    if [ $# -gt 0 ]; then
+        choose_folder "$1" || exit 1
+    else
+        say "Your Whirled files are in $old"
+        is_whirled "$old" || say "But I can't find them there now."
+        can_ask || return 0
+        ask_yes "Do you want to change that?" n || return 0
+        ask_folder "$old"
+    fi
+    [ "$ROOT" != "$old" ] || return 0
+    say "From now on, I'll look after the Whirled in $ROOT"
+    if [ -f "$old/run/whirled.pid" ] && [ -d "/proc/$(cat "$old/run/whirled.pid")" ]; then
+        say "" "The one in $old is still running. To stop it, run:" "" "    MSOY_DIR=$old msoy stop"
+    fi
+}
+
+install_tool () {
+    local bin="$USER_HOME/.local/bin"
+    [ "$(id -u)" != 0 ] || bin=/usr/local/bin
+    mkdir -p "$bin" 2>/dev/null && [ ! -d "$bin/msoy" ] && rm -f "$bin/msoy" 2>/dev/null &&
+        cp "$ROOT/msoy" "$bin/msoy" 2>/dev/null && chmod 755 "$bin/msoy" ||
+        die "I couldn't write to $bin"
+    say "Done. You can now use 'msoy' from any folder."
+    case ":$PATH:" in
+        *":$bin:"*) ;;
+        *) say "That starts working when you log out and in again. If it doesn't, add this line to" \
+               "the end of ~/.bashrc:" "" "    export PATH=\"$bin:\$PATH\"" ;;
+    esac
+}
+
+# ------- commands that are about the server
+
+need_setup () { [ -f "$RUN/built" ] || die "Whirled isn't set up yet. Please run: $MSOY setup"; }
+is_current () { [ "$(cat "$RUN/built" 2>/dev/null)" = "$(built_in_settings)" ]; }
+
+set_up () {
+    local running=false
+    if whirled_running; then
+        say "Whirled is running. I'll stop it, and start it again when I'm done in a few minutes."
+        if can_ask && ! ask_yes "Is that OK?" y; then exit 1; fi
+        "$ROOT/portable/stop.sh"
+        running=true
+    fi
+    if ! "$ROOT/portable/setup.sh" "$@"; then
+        ! $running || say "Whirled is still stopped." >&2
+        exit 1
+    fi
+    if $running; then
+        "$ROOT/portable/start.sh"
+    elif ask_yes "Start Whirled now?" y; then
+        "$ROOT/portable/start.sh"
+    fi
+}
+
+restart () {
+    need_setup
+    # don't stop it if it can't start again
+    check_config || die "There's a mistake in whirled.conf. To fix it, run: $MSOY config"
+    load_settings
+    if is_current; then
+        "$ROOT/portable/stop.sh"
+    else
+        say "The address or a port has changed. Building that in takes a few minutes."
+        "$ROOT/portable/stop.sh"
+        "$ROOT/portable/setup.sh" < /dev/null
+    fi
+    "$ROOT/portable/start.sh"
+}
+
+# Shows what's wrong with the settings, if anything.
+check_config () {
+    local problem
+    problem="$(bash -c '. "$1/portable/common.sh"; set -eu; load_settings; check_settings' - "$ROOT" 2>&1)" &&
+        [ -z "$problem" ] && return 0
+    say "" "Something's wrong in whirled.conf:" "" "${problem//$CONF: /}" ""
+    return 1
+}
+
+change_config () {
+    [ -f "$CONF" ] || die "There are no settings yet. Please run: $MSOY setup"
+    can_ask || die "I need a terminal to open the settings in. They're in $CONF"
+    local editor=nano before
+    if ! command -v nano > /dev/null; then
+        editor="${EDITOR:-vi}"
+        command -v "${editor%% *}" > /dev/null || die "Please install nano first:" "" "    sudo apt install nano"
+    fi
+    before="$(cat "$CONF")"
+    while true; do
+        $editor "$CONF"
+        if check_config; then break; fi
+        ask_yes "Open it again to fix that?" y || exit 1
+    done
+    if [ "$before" = "$(cat "$CONF")" ]; then
+        say "You didn't change anything."
+    elif ! whirled_running; then
+        say "Saved."
+    elif ask_yes "Saved. Restart Whirled now, so that it uses the new settings?" y; then
+        restart
+    else
+        say "Whirled will use the new settings after: $MSOY restart"
+    fi
+}
+
+status () {
+    if [ ! -f "$RUN/built" ]; then
+        say "Whirled isn't set up yet. To do that, run: $MSOY setup" "Folder:   $ROOT"
+        return 1
+    fi
+    load_settings
+    if ! whirled_running; then
+        say "Whirled is stopped. To start it, run: $MSOY start"
+    elif curl -s -o /dev/null --noproxy '*' --max-time 10 "http://127.0.0.1:$HTTP_PORT/"; then
+        say "Whirled is running at $SERVER_URL"
+    else
+        say "Whirled is running, but doesn't answer. If it has only just started, give it a minute." \
+            "Otherwise, look at what it's doing: $MSOY logs"
+    fi
+    say "" "Folder:   $ROOT" "Version:  $(show_version)"
+    say "Disk:     $(du -sh "$ROOT" 2>/dev/null | cut -f1) used, $(df -Ph "$ROOT" | awk 'NR==2 {print $4}') free"
+    if whirled_running; then
+        local pids
+        # the server, the database and the games: everything that runs from this folder
+        pids="$(ps -eo pid=,args= | awk -v tools="$TOOLS/" 'index($2, tools) == 1 {print $1}')"
+        # shared memory is only counted once this way
+        say "Memory:   $(for pid in $pids $(pgrep -P "$(head -n 1 "$DB/postmaster.pid")" || true); do
+                cat "/proc/$pid/smaps_rollup" 2>/dev/null || true
+            done | awk '/^Pss:/ {kb += $2} END {printf "%d MB", kb / 1024}')"
+        say "Started:  $(ps -o lstart= -p "$(cat "$RUN/whirled.pid")")"
+    fi
+    is_current || say "" "The address or a port in whirled.conf has changed. To use that, run: $MSOY restart"
+    whirled_running
+}
+
+show_version () {
+    git -C "$ROOT" log -1 --date=short --format='%cd (%h)' 2>/dev/null || echo unknown
+}
+
+show_logs () { # [name]
+    local file
+    case "${1:-server}" in
+        server) file=whirled.log ;;
+        console|setup|database) file="$1.log" ;;
+        *) die "There's no log called '$1'. You can choose: server, console, setup or database" ;;
+    esac
+    [ -f "$LOGS/$file" ] || die "That log doesn't exist yet: $LOGS/$file"
+    if can_ask; then
+        say "This is the end of $LOGS/$file, followed by whatever is added." "To leave, press Ctrl+C." ""
+        exec tail -n 40 -F "$LOGS/$file"
+    fi
+    tail -n 40 "$LOGS/$file"
+}
+
+change_password () { # email
+    need_setup
+    local email="${1:-}" password again
+    if [ -z "$email" ] && can_ask; then read -r -p "Whose password? Email address: " email; fi
+    [[ "$email" =~ ^[^@[:space:]]+@[^@[:space:]]+$ ]] || die "Please give me an email address: $MSOY password EMAIL"
+    if [ -t 0 ]; then
+        read -r -s -p "New password: " password; echo
+        read -r -s -p "And once more: " again; echo
+        [ "$password" = "$again" ] || die "Those weren't the same."
+    else
+        read -r password || [ -n "$password" ]
+    fi
+    [ ${#password} -ge 8 ] || die "Please use at least 8 characters."
+    if whirled_running && can_ask; then
+        ask_yes "This needs a restart. Is that OK?" y || exit 1
+    fi
+    # the server changes the password when it starts, and deletes this file
+    (umask 077; printf 'email = %s\npassword = %s\n' \
+        "${email//\\/\\\\}" "${password//\\/\\\\}" > "$RUN/new-password.properties")
+    if ! whirled_running; then
+        say "The password will change when Whirled starts."
+        return 0
+    fi
+    restart > /dev/null
+    grep -q "Changed a password from the command line" "$LOGS/whirled.log" ||
+        die "There's no account with that email address. No password was changed."
+    say "The password has been changed."
+}
+
+autostart () { # [on|off]
+    command -v crontab > /dev/null || die "Please install cron first:" "" "    sudo apt install cron"
+    local mark="# msoy autostart: $ROOT" others current=off
+    others="$(crontab -l 2>/dev/null | grep -vF -- "$mark" || true)"
+    if crontab -l 2>/dev/null | grep -qF -- "$mark"; then current=on; fi
+    case "${1:-}" in
+        on)
+            # an external disk may take a while to appear
+            local wait="for i in \$(seq 60); do [ -f '$ROOT/msoy' ] && break; sleep 5; done"
+            { [ -z "$others" ] || printf '%s\n' "$others"
+              printf '%s\n' "@reboot $wait; MSOY_DIR='$ROOT' '$ROOT/msoy' start $mark"; } | crontab -
+            say "From now on, Whirled starts along with the computer."
+            say "If it's on an external disk, make sure that's in /etc/fstab, so that it's there" \
+                "without anyone logging on." ;;
+        off)
+            if [ -n "$others" ]; then printf '%s\n' "$others" | crontab -; else crontab -r 2>/dev/null || true; fi
+            say "Whirled no longer starts along with the computer." ;;
+        "") say "Starting along with the computer is $current. To change that: $MSOY autostart on, or off" ;;
+        *) die "Please choose on or off: $MSOY autostart on" ;;
+    esac
+}
+
+main () {
+    local command="${1:-}"
+    [ $# = 0 ] || shift
+    case "$command" in help|-h|--help) usage; exit 0 ;; esac
+
+    find_home
+    if [ "$command" = dir ] && [ $# -gt 0 ]; then # no need to ask, they're telling us
+        ROOT="$(cat "$REMEMBERED" 2>/dev/null)" || ROOT=""
+        change_folder "$1"
+        exit 0
+    fi
+    find_folder "$command"
+
+    # let the msoy that belongs with these files do the work
+    if is_whirled "$ROOT" && [ "$(readlink -f "$ROOT/msoy")" != "$SELF" ]; then
+        if $FIRST_TIME; then export MSOY_FIRST_TIME=true; fi
+        MSOY_DIR="$ROOT" exec "$ROOT/msoy" ${command:+"$command"} "$@"
+    fi
+    [ -z "${MSOY_FIRST_TIME:-}" ] || FIRST_TIME=true
+    unset MSOY_FIRST_TIME
+
+    if $FIRST_TIME && [ "$command" != install ] && ! command -v msoy > /dev/null; then
+        if ask_yes "Make 'msoy' work from any folder? That puts a copy in a folder for programs." y; then
+            install_tool
+        fi
+        say ""
+    fi
+    case "$command" in
+        dir)
+            if $FIRST_TIME; then say "Your Whirled files are in $ROOT"; else change_folder; fi
+            exit 0 ;;
+        install) install_tool; exit 0 ;;
+        version) show_version; exit 0 ;;
+    esac
+
+    # what to call ourselves when we tell people what to run
+    if [ "$(cat "$REMEMBERED" 2>/dev/null)" != "$ROOT" ]; then
+        MSOY="MSOY_DIR=$ROOT $ROOT/msoy"
+    elif command -v msoy > /dev/null; then
+        MSOY="msoy"
+    else
+        MSOY="$ROOT/msoy"
+    fi
+    # sudo doesn't look in the same places
+    if [ "$(id -u)" = 0 ] && [ "${SUDO_USER:-root}" != root ]; then MSOY="sudo $ROOT/msoy"; fi
+    export MSOY="${MSOY_NAME:-$MSOY}" MSOY_DIR="$ROOT"
+    # shellcheck source=portable/common.sh
+    . "$ROOT/portable/common.sh"
+    export MSOY_NAME="$MSOY"
+    drop_root "$ROOT/msoy" ${command:+"$command"} "$@"
+    [ -w "$ROOT" ] || die "These files belong to $(stat -c %U "$ROOT"), so I can't use them as $(id -un)." \
+        "Please run: sudo $ROOT/msoy ${command:-status}"
+
+    case "$command" in
+        "")
+            if [ -f "$RUN/built" ]; then
+                status || true
+                say "" "To see what else I can do, run: $MSOY help"
+            elif ask_yes "Whirled isn't set up yet. Do that now?" y; then
+                set_up
+            else
+                say "" "When you're ready, run: $MSOY setup" "To see what else I can do, run: $MSOY help"
+            fi ;;
+        start) exec "$ROOT/portable/start.sh" ;;
+        stop) exec "$ROOT/portable/stop.sh" ;;
+        restart) restart ;;
+        status) status ;;
+        logs|log) show_logs "$@" ;;
+        setup) set_up "$@" ;;
+        config) change_config ;;
+        update) exec "$ROOT/portable/update.sh" ;;
+        password) change_password "$@" ;;
+        backup) exec "$ROOT/portable/backup.sh" "$@" ;;
+        restore) exec "$ROOT/portable/restore.sh" "$@" ;;
+        autostart) autostart "$@" ;;
+        *) die "I don't know '$command'. To see what I can do, run: $MSOY help" ;;
+    esac
+}
+
+# bash has read all of this before it runs, so an update can safely replace this file
+main "$@"
+exit

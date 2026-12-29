@@ -1,13 +1,13 @@
 #!/bin/bash
-# Starts Whirled. Run ./setup.sh once before this.
-. "$(dirname "$0")/portable/common.sh"
+# Starts Whirled.
+. "$(dirname "$0")/common.sh"
 set -eu -o pipefail
 
-[ -f "$RUN/built" ] || die "Whirled isn't set up yet. Please run ./setup.sh first."
-drop_root "$ROOT/start.sh" "$@"
+[ -f "$RUN/built" ] || die "Whirled isn't set up yet. Please run: $MSOY setup"
+drop_root "$ROOT/portable/start.sh" "$@"
 load_settings
 [ "$(cat "$RUN/built")" = "$(built_in_settings)" ] ||
-    die "The address or ports in whirled.conf have changed. Please run ./setup.sh to apply that."
+    die "The address or ports in whirled.conf have changed. To use that, run: $MSOY restart"
 if whirled_running; then
     say "Whirled is already running at $SERVER_URL"
     exit 0
@@ -20,7 +20,7 @@ start_database
 # the server reads its settings from this file, which we make afresh from whirled.conf
 umask 077
 cat > "$DIST/msoy-server.properties" <<END
-# Made by start.sh. Your changes will be lost; edit whirled.conf instead.
+# Made by start.sh. Your changes will be lost; use msoy config instead.
 dev_deployment = false
 server_url = $SERVER_URL
 server_host = $SERVER_HOST
@@ -44,6 +44,7 @@ agents_address = $MAIL_FROM
 cashout_address = $MAIL_FROM
 local_bureaus = true
 bureau_secret = $(cat "$RUN/server-secret")
+window_secret = $(echo "window $(cat "$RUN/server-secret")" | sha256sum | cut -d' ' -f1)
 db.default.server = 127.0.0.1
 db.default.port = $DATABASE_PORT
 db.default.database = whirled
@@ -77,7 +78,7 @@ for _ in $(seq 90); do
     if grep -q "Server listening on" "$LOGS/whirled.log" 2>/dev/null; then
         printf '\n\n'
         rm -rf "$RUN/update" # the new version works, so update.sh won't need to go back
-        say "Whirled is running at $SERVER_URL" "" "To stop it, run ./stop.sh"
+        say "Whirled is running at $SERVER_URL" "" "To stop it, run: $MSOY stop"
         exit 0
     fi
     whirled_running || break

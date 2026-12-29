@@ -80,7 +80,10 @@ public class LobbyController extends Controller
         _onClear = onClear;
         _displaySplash = displaySplash;
 
-        _waitForWorldLogon = new GatedExecutor(_gctx.getWorldContext().getClient().isLoggedOn);
+        // the client counts as logged on a little before our member object arrives
+        _waitForWorldLogon = new GatedExecutor(function () :Boolean {
+            return _mctx.getClient().isLoggedOn() && (_mctx.getMemberObject() != null);
+        });
 
         // create our lobby panel
         _panel = new LobbyPanel(_gctx, this);

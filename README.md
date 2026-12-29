@@ -28,8 +28,8 @@ made with Flash now run in [Ruffle], which comes with it.
 
 You don't need to install Java, a database or a web server. Setup downloads its own copies and
 keeps them in the Whirled folder. **Everything stays in that folder**: programs, data, logs and
-temporary files. It doesn't touch `/tmp` or your home directory, so an external disk works well.
-Just make sure of two things:
+temporary files. It doesn't touch `/tmp`, so an external disk works well. The only things outside it
+are the small `msoy` command, and a note of where the folder is. Just make sure of two things:
 
 * The disk is formatted as **ext4** (or another Linux file system). exFAT, FAT and NTFS can't store
   the file permissions that the database insists on.
@@ -39,37 +39,56 @@ Setup checks all this, and tells you what to do if something isn't right.
 
 ## Getting started
 
-Do this as an ordinary user, not as root:
+Do this as an ordinary user, not as root. Whirled can go in any folder, such as one on an external
+disk:
 
 ```
 sudo apt install git curl xz-utils
-cd /mnt/usb
-git clone https://github.com/dqfc/msoy.git whirled
-cd whirled
-./setup.sh
+git clone https://github.com/dqfc/msoy.git /mnt/usb/whirled
+/mnt/usb/whirled/msoy
 ```
 
-Setup asks for the address people will use, and for an email address and password for your own
-account. Then it downloads about 400 MB and builds everything, which takes a few minutes. After
-that:
+That last line is the `msoy` command, which does everything from here on. The first time, it asks:
 
-| To do this         | Run          |
-|--------------------|--------------|
-| Start Whirled      | `./start.sh` |
-| Stop Whirled       | `./stop.sh`  |
-| Set it up again    | `./setup.sh` |
-| Get a new version  | `./update.sh` |
+* where your Whirled files are. The folder it's in is already filled in, so just press Enter.
+* whether to make `msoy` work from any folder. Say yes, and you can type just `msoy` from now on. You
+  may need to log out and in again first.
+* whether to set up Whirled. That asks for the address people will use, and for an email address and
+  password for your own account. Then it downloads about 400 MB and builds everything, which takes a
+  few minutes.
 
-`start.sh` tells you the address to open. Log on with the account you chose. **It's in charge of
-the whole server**, which is why setup makes it before anyone else can visit. You'll see an *Admin*
-link at the top of the page.
+When it has started, it tells you the address to open. Log on with the account you chose. **It's in
+charge of the whole server**, which is why setup makes it before anyone else can visit. You'll see
+an *Admin* link at the top of the page.
 
-You can safely run `./setup.sh` as often as you like. It carries on where it left off, and never
+### What `msoy` can do
+
+| Command               | What it does                                                          |
+|-----------------------|-----------------------------------------------------------------------|
+| `msoy start`          | Starts Whirled                                                        |
+| `msoy stop`           | Stops Whirled                                                         |
+| `msoy restart`        | Does both, for example after changing a setting                       |
+| `msoy status`         | Is it running? How much disk and memory does it use?                  |
+| `msoy logs`           | Shows what the server is doing                                        |
+| `msoy setup`          | Sets it up, or sets it up again                                       |
+| `msoy config`         | Opens the [settings](#settings) in nano                               |
+| `msoy update`         | [Gets the latest version](#update-it)                                 |
+| `msoy password EMAIL` | Gives someone a new password                                          |
+| `msoy backup`         | [Saves everything in one file](#back-it-up)                           |
+| `msoy restore FILE`   | Puts it back                                                          |
+| `msoy autostart on`   | [Starts Whirled along with the computer](#start-it-with-the-computer) |
+| `msoy dir`            | Shows where your Whirled files are, and lets you change that          |
+| `msoy install`        | Makes `msoy` work from any folder                                     |
+
+You can safely run `msoy setup` as often as you like. It carries on where it left off, and never
 touches accounts or uploads.
+
+If the folder belongs to another user, put `sudo` in front, with the whole path:
+`sudo /mnt/usb/whirled/msoy start`. Whirled then runs as the owner of the folder, never as root.
 
 ## Settings
 
-They're all in `whirled.conf`, which setup makes for you:
+Run `msoy config`. It opens them in nano, checks what you changed, and offers to restart Whirled:
 
 | Setting              | What it does                                                     | Normally      |
 |----------------------|------------------------------------------------------------------|---------------|
@@ -83,8 +102,9 @@ They're all in `whirled.conf`, which setup makes for you:
 | `MAIL_SERVER`        | The mail server for things like forgotten passwords              | none          |
 | `MAIL_FROM`          | The address that mail comes from                                 |               |
 
-After a change, run `./stop.sh` and `./start.sh`. If you changed the address or a port, run
-`./setup.sh` in between, as those are built into the pages.
+After changing the address or a port, restarting takes a few minutes, as those are built into the
+pages. The settings are in the file `whirled.conf`, if you'd rather use another editor. In that case,
+run `msoy restart` yourself.
 
 ### Logging on with Discord
 
@@ -95,15 +115,15 @@ minutes:
    *New Application*. People see the name you give it when Discord asks them if this is OK.
 2. Open *OAuth2*. Under *Redirects*, add your address with `/discord/callback` after it, such as
    `https://whirled.example.com/discord/callback` or `http://192.168.1.20:8080/discord/callback`. It
-   has to be exactly the address that `./start.sh` shows, including the port.
-3. Copy the *Client ID*, and get the *Client Secret* with *Reset Secret*. Put both in
-   `whirled.conf`, and keep the secret to yourself:
+   has to be exactly the address that `msoy status` shows, including the port.
+3. Copy the *Client ID*, and get the *Client Secret* with *Reset Secret*. Put both
+   in the settings with `msoy config`, and keep the secret to yourself:
 
    ```
    DISCORD_ID=123456789012345678
    DISCORD_SECRET=your-secret
    ```
-4. Run `./stop.sh` and `./start.sh`.
+4. Save, and say yes when it offers to restart Whirled.
 
 Whoever is new gets an account with their Discord name and picture. They skip the captcha. People
 who already have an account can connect it to Discord on their account page. Whirled only learns
@@ -153,57 +173,50 @@ location /world-socket {
 }
 ```
 
-Then put the whole address in `whirled.conf`, `ADDRESS="https://whirled.example.com"`, and run
-`./stop.sh`, `./setup.sh` and `./start.sh`. Now only ports 80 and 443 need to be open.
+Then run `msoy config` and change the address to the whole thing,
+`ADDRESS="https://whirled.example.com"`. Now only ports 80 and 443 need to be open.
 
 ## Looking after it
 
 ### Start it with the computer
 
-Run `crontab -e` as the user that owns the Whirled folder, and add this line with your own path:
-
 ```
-@reboot sleep 30; /mnt/usb/whirled/start.sh
+msoy autostart on
 ```
 
-The `sleep` gives an external disk time to appear. Make sure it's in `/etc/fstab`, so that it's
-there without anyone logging on. If the server ever crashes, it restarts by itself.
+If it's on an external disk, make sure that's in `/etc/fstab`, so that it's there without anyone
+logging on. Whirled waits up to five minutes for it. If the server ever crashes, it restarts by
+itself.
 
 ### Back it up
 
-Everything that matters is in these places:
-
-* `run/database`: accounts, rooms, items and messages
-* `pages/media`: everything people uploaded
-* `whirled.conf`, `run/server-secret` and `run/database-secret`: settings and passwords
-
-Stop Whirled first, or the copy of the database may be useless:
-
 ```
-./stop.sh
-umask 077
-tar czf /mnt/backup/whirled-$(date +%F).tar.gz whirled.conf run/*-secret run/database pages/media
-./start.sh
+msoy backup /mnt/backup
 ```
 
-That file has everyone's data in it, so only you can read it. To restore it, get a fresh copy of Whirled, unpack the backup in its folder
-**before** running `./setup.sh`, and then set it up as usual:
+This makes a file with all accounts, rooms, messages, uploads and settings, called something like
+`whirled-2027-01-31-0400.tar.gz`. Whirled stops for a moment while that happens. The file has
+everyone's data in it, so only you can read it. Keep it on another disk.
+
+To put it back, also on another computer:
 
 ```
-tar xzf /mnt/backup/whirled-2027-01-31.tar.gz
-touch run/admin-chosen run/database-ready
-./setup.sh
+msoy restore /mnt/backup/whirled-2027-01-31-0400.tar.gz
 ```
+
+On a new computer, do that instead of setting it up: get the files as in
+[Getting started](#getting-started), and say no when `msoy` offers to set up Whirled. If you already
+have accounts there, they're moved to `run/before-restore` and not deleted.
 
 ### Move it
 
-Stop it and move the folder, or plug the disk into another computer. That's all. If the address
-changes, edit `whirled.conf` and run `./setup.sh`.
+Run `msoy stop`, move the folder or plug the disk into another computer, and tell `msoy` where it is
+now with `msoy dir`. If the address changes, run `msoy config`.
 
 ### Update it
 
 ```
-./update.sh
+msoy update
 ```
 
 This gets the latest version, builds it and starts it, so Whirled is away for a few minutes. If the
@@ -212,32 +225,37 @@ data. Updating is still a good moment to [make a backup](#back-it-up).
 
 ### Remove it
 
-Stop it and delete the folder. There's nothing anywhere else.
+Run `msoy autostart off` and `msoy stop`, and delete the folder. The `msoy` command itself is in
+`~/.local/bin` or `/usr/local/bin`, and its note of where the folder is in `~/.config/msoy`.
 
 ## When something goes wrong
 
-The scripts try to say what's wrong in plain words. If that's not enough, look in `run/logs`:
+`msoy` tries to say what's wrong in plain words. If that's not enough, look at the logs:
 
-| File                | What's in it                                         |
-|---------------------|------------------------------------------------------|
-| `setup.log`         | Everything that happened during setup                |
-| `whirled.log`       | What the server is doing (yours to read first)       |
-| `console.log`       | Crashes, and why the server wouldn't start           |
-| `database.log`      | The database                                         |
+| Command              | What you see                                         |
+|----------------------|------------------------------------------------------|
+| `msoy logs`          | What the server is doing (look here first)           |
+| `msoy logs console`  | Crashes, and why the server wouldn't start           |
+| `msoy logs setup`    | Everything that happened during setup                |
+| `msoy logs database` | The database                                         |
+
+They're files in the folder `run/logs`.
 
 **The page opens, but the room stays empty.** The browser can't reach the WebSocket port. Check that
 port 47680 is open, or with HTTPS, that your web server passes on `/world-socket`.
 
 **It works on the server, but not from other computers.** `ADDRESS` is probably `localhost`. Change it
-to the server's name or IP address, and run `./setup.sh`.
+to the server's name or IP address with `msoy config`.
 
-**A port is already in use.** Choose another one in `whirled.conf`, and run `./setup.sh`.
+**A port is already in use.** Choose another one with `msoy config`.
 
 **No mail arrives.** Whirled only sends mail if you fill in `MAIL_SERVER`. It hands its mail over
 without a password, so most people install Postfix on the same computer (`MAIL_SERVER=localhost`),
 and let that send it on through their mail provider.
 
-**Someone forgot their password, and there's no mail server.** For now, you need one for that.
+**Someone forgot their password, and there's no mail server.** Give them a new one with
+`msoy password`, followed by their email address. That restarts Whirled. They can change it on their
+account page.
 
 ## Good to know
 
@@ -251,10 +269,24 @@ That's why **only admins and support staff can upload Flash movies**, unless you
 `OPEN_FLASH_UPLOADS=true`. Do that only if you trust everyone who has an account. Pictures and music
 are always fine, and everyone can have Whirled turn a picture into a simple avatar or pet.
 
+### Games
+
+A new server has no games. Whoever has a game made for Whirled can add it at `#edgames-m`, for example
+`http://localhost:8080/#edgames-m`. To try that out, the Whirled SDK in `data/whirled_sdk_0.67.zip`
+has a tic-tac-toe for two players, in `whirled/examples/games/tictactoe`.
+
+Many multiplayer games have a part that runs on the server, which keeps the score and stops people
+from cheating. That part is a file that ends in `.abc`, and you add it on the game's *Code* tab.
+Whirled runs it with [Thane], the program Three Rings made for this. Each of those games gets a
+process of its own while people play it.
+
+A game's server side is a program on *your* computer. Thane gives it no way to read your files, but
+it can open network connections. Thane is also from 2009, and nobody has looked for security problems
+in it for years. So **only admins and support staff can upload one**, whatever you set
+`OPEN_FLASH_UPLOADS` to. Only use those from people you trust.
+
 ### What doesn't work
 
-* **Games that need their own program on the server**, which are most of the multiplayer ones. That
-  part ran on software from Adobe that isn't available any more.
 * **Some Flash movies.** Ruffle understands most of them, but not all.
 * **Whirled rooms embedded in other websites**.
 * **Logging on with Facebook** needs work. The code is from 2011, and Facebook has changed since. It
@@ -281,13 +313,14 @@ Whirled is big: a Java server, a Flash client in ActionScript, and web pages mad
 | `src/as/com/threerings/msoy`       | The world client, in ActionScript                      |
 | `src/gwt/client`                   | The web pages                                          |
 | `pages`                            | Files that the web server hands out                    |
-| `portable`                         | What `setup.sh` and `start.sh` use to do their work    |
+| `portable`                         | What the `msoy` command uses to do its work            |
+| `src/thane`                        | The program that runs the server side of games         |
 
 Most features have a folder of their own in the server (`room`, `item`, `money`, `group`), with the
 same parts inside: `data` for live objects, `gwt` for what the web pages can ask, `server` for the
 logic and `server/persist` for the database.
 
-After changing something, run `./stop.sh`, `./setup.sh` and `./start.sh`. The code is compiled for
+After changing something, run `msoy setup`. The code is compiled for
 Java 6 to 8, Flex 3 and GWT 2.6. `build.xml` and `pom.xml` describe how it was built at Three Rings.
 They're here for reference, but no longer work, because some of what they need is gone.
 
@@ -306,3 +339,4 @@ folder that has been set up.
 [Caddy]: https://caddyserver.com/
 [GWT]: https://www.gwtproject.org/
 [Ruffle]: https://ruffle.rs/
+[Thane]: https://github.com/greyhavens/thane

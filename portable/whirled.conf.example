@@ -1,5 +1,5 @@
-# Settings for this Whirled server. Restart it after making changes: ./stop.sh, then ./start.sh
-# If you change the address or a port, run ./setup.sh again, because those are built in.
+# Settings for this Whirled server. If you change them with 'msoy config', it offers to restart
+# Whirled afterwards. Otherwise, run 'msoy restart' yourself.
 
 # The name or IP address that people type to get here. If you put a web server that does HTTPS in
 # front of Whirled, use the whole address: ADDRESS="https://whirled.example.com"

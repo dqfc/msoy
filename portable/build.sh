@@ -56,6 +56,7 @@ fill src/java/com/threerings/msoy/data/all/DeploymentConfig.java.tmpl \
 fill src/as/com/threerings/msoy/client/DeploymentConfig.as.tmpl \
     "$BUILD/generated/as/com/threerings/msoy/client/DeploymentConfig.as"
 fill etc/msoy-config.xml.in "$BUILD/flex-config.xml"
+fill etc/thane-config.xml.in "$BUILD/thane-config.xml"
 
 step "Building the server"
 CLASSES="$BUILD/classes"
@@ -96,6 +97,33 @@ flash $A/AudioPlayerApp.as "$CLIENTS/audioplayer.swf"
 flash projects/whirledmap/src/as/map.mxml "$CLIENTS/whirledmap.swf" \
     "-compiler.source-path+=projects/whirledmap/src/as,projects/whirledmap/rsrc/{locale}/i18n"
 flash $A/MediaStub.as "$BUILD/MediaStub.swf"
+
+step "Building the part that runs games"
+thane () { # compiler options...
+    local compiler="$1"
+    shift
+    "$JAVA" "${JAVA_OPTS[@]}" -Xmx1g -jar "$FLEX/lib/$compiler.jar" "+flexlib=$FLEX/frameworks" \
+        "-load-config=$BUILD/thane-config.xml" "$@"
+}
+bytecode () { # movie-or-library output
+    "$JAVA" "${JAVA_OPTS[@]}" -cp "$ROOT/lib/swfutils-ooo.jar:$ROOT/lib/asc.jar:$ROOT/lib/flexTasks.jar" \
+        flash.swf.tools.SwfxPrinter -dump "$2" "$1" > /dev/null
+    [ -s "$2" ] || { echo "$2 wasn't built"; exit 1; }
+}
+GAMES="$BUILD/games"
+mkdir -p "$GAMES"
+sources="$BUILD/generated/as,$ROOT/src/thane,$SDK/thane,$ROOT/src/as"
+for library in narya vilya nenya; do
+    sources="$sources,$SOURCES/$library/src/main/as"
+done
+thane compc "-compiler.external-library-path=$TOOLS/thanelib/thane.swc" \
+    "-compiler.library-path=$LIBS/flash" "-compiler.source-path=$sources,$ORTH/as,$SDK/as" \
+    -include-sources=src/thane/Reference.as -output "$BUILD/msoylib.swc"
+thane mxmlc "-compiler.external-library-path=$TOOLS/thanelib/thane.swc,$BUILD/msoylib.swc" \
+    -compiler.source-path=src/thane -output "$BUILD/MsoyThaneClient.swf" src/thane/MsoyThaneClient.as
+bytecode "$BUILD/msoylib.swc" "$GAMES/msoylib.abc"
+bytecode "$BUILD/MsoyThaneClient.swf" "$GAMES/MsoyThaneClient.abc"
+echo "THANE_INTERPRETER=$TOOLS/thane/avmthane" > "$GAMES/msoy-server.conf"
 
 step "Building the web pages (this is the longest step)"
 WEB="$BUILD/web"
@@ -145,6 +173,7 @@ fill pages/crossdomain.xml.in pages/crossdomain.xml
 fill pages/js/flash.js.in pages/js/flash.js
 rm -rf "${DIST:?}/classes"
 mv "$CLASSES" "$DIST/classes"
+mv "$GAMES"/* "$DIST/"
 cp portable/log4j.properties etc/test/ehcache.xml etc/antisamy-config.xml "$DIST/"
 
 rm -rf "${RUN:?}/build"

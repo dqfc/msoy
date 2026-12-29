@@ -43,7 +43,8 @@ public class MsoyBureauRegistry extends BureauRegistry
         conmgr.addChainedAuthenticator(new ServiceAuthenticator<WindowCredentials>(
                 WindowCredentials.class, WindowAuthName.class) {
             protected boolean areValid (WindowCredentials creds) {
-                return creds.areValid(_sharedSecret);
+                return !StringUtil.isBlank(ServerConfig.windowSharedSecret) &&
+                    creds.areValid(_sharedSecret);
             }
             // we double-MD5 because the secret is passed on the command line to the client
             protected String _sharedSecret = StringUtil.md5hex(ServerConfig.windowSharedSecret);
@@ -51,7 +52,8 @@ public class MsoyBureauRegistry extends BureauRegistry
         conmgr.addChainedAuthenticator(new ServiceAuthenticator<BureauLauncherCreds>(
                 BureauLauncherCreds.class, BureauLauncherAuthName.class) {
             protected boolean areValid (BureauLauncherCreds creds) {
-                return creds.areValid(ServerConfig.bureauSharedSecret);
+                return !StringUtil.isBlank(ServerConfig.bureauSharedSecret) &&
+                    creds.areValid(ServerConfig.bureauSharedSecret);
             }
         });
 

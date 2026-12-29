@@ -1,9 +1,9 @@
 #!/bin/bash
-# Stops Whirled. Nothing is lost: ./start.sh picks up where you left off.
-. "$(dirname "$0")/portable/common.sh"
+# Stops Whirled. Nothing is lost: starting it again picks up where you left off.
+. "$(dirname "$0")/common.sh"
 set -eu -o pipefail
 [ -d "$RUN" ] || die "Whirled isn't set up yet, so it isn't running either."
-drop_root "$ROOT/stop.sh" "$@"
+drop_root "$ROOT/portable/stop.sh" "$@"
 
 if whirled_running; then
     printf 'Stopping Whirled'

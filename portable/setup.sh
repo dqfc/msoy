@@ -2,14 +2,14 @@
 # Sets up Whirled inside this folder. Run it again any time: after changing the address in
 # whirled.conf, after updating the source code, or if it was interrupted.
 #
-#   ./setup.sh                                  asks a few questions
-#   ./setup.sh ADDRESS EMAIL < password.txt     asks nothing
-. "$(dirname "$0")/portable/common.sh"
+#   msoy setup                                  asks a few questions
+#   msoy setup ADDRESS EMAIL < password.txt     asks nothing
+. "$(dirname "$0")/common.sh"
 set -eu -o pipefail
 
 [ "$(uname -s)-$(uname -m)" = Linux-x86_64 ] ||
     die "Sorry, for now Whirled only runs on Linux, on 64-bit Intel or AMD computers."
-drop_root "$ROOT/setup.sh" "$@"
+drop_root "$ROOT/portable/setup.sh" "$@"
 
 missing=()
 for tool in curl:curl tar:tar gzip:gzip perl:perl xz:xz-utils setsid:util-linux; do
@@ -21,7 +21,7 @@ done
 [[ "$ROOT" =~ ^[A-Za-z0-9/._-]+$ ]] ||
     die "Please put Whirled in a folder without spaces or unusual characters in its path." \
         "It's now in: $ROOT"
-if whirled_running; then die "Whirled is running. Please run ./stop.sh first."; fi
+if whirled_running; then die "Whirled is running. Please run this first: $MSOY stop"; fi
 
 # external disks are often formatted for Windows, or set up so that programs can't run from them
 mkdir -p "$RUN" "$TMPDIR" "$LOGS" 2>/dev/null ||
@@ -53,7 +53,7 @@ if [ ! -f "$CONF" ]; then
         address="${address:-${guess:-localhost}}"
     fi
     [[ "$address" =~ ^(https?://)?[A-Za-z0-9.-]+(:[0-9]+)?/?$ ]] ||
-        die "'$address' doesn't look like an address. Please run ./setup.sh again."
+        die "'$address' doesn't look like an address. Please run this again: $MSOY setup"
     [[ "$address" == http* || "$address" != *:* ]] ||
         die "Please leave out the port. You can change it in whirled.conf afterwards."
     sed "s|@ADDRESS@|$address|" "$ROOT/portable/whirled.conf.example" > "$CONF"
@@ -66,15 +66,15 @@ if [ ! -f "$RUN/admin-chosen" ]; then
         read -r -p "Email address: " email
     fi
     [[ "$email" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] ||
-        die "'$email' doesn't look like an email address. Please run ./setup.sh again."
+        die "'$email' doesn't look like an email address. Please run this again: $MSOY setup"
     if [ -t 0 ]; then
         read -r -s -p "Choose a password: " password; echo
         read -r -s -p "And once more: " again; echo
-        [ "$password" = "$again" ] || die "Those weren't the same. Please run ./setup.sh again."
+        [ "$password" = "$again" ] || die "Those weren't the same. Please run this again: $MSOY setup"
     else
         read -r password || [ -n "$password" ]
     fi
-    [ ${#password} -ge 8 ] || die "Please use at least 8 characters. Run ./setup.sh again."
+    [ ${#password} -ge 8 ] || die "Please use at least 8 characters. Then run this again: $MSOY setup"
     # the server creates this account when it first starts, and then deletes this file
     (umask 077; printf 'email = %s\npassword = %s\nname = Admin\n' \
         "${email//\\/\\\\}" "${password//\\/\\\\}" > "$RUN/first-admin.properties")
@@ -91,7 +91,7 @@ download () { # address file [checksum]
     curl -fsSL --retry 2 --connect-timeout 20 -o "$2.part" "${1/#$central/$mirror}" 2>/dev/null ||
         curl -fsSL --retry 5 --retry-delay 10 --connect-timeout 20 -o "$2.part" "$1" ||
         die "I couldn't download $1" \
-            "Is the internet connection OK? Run ./setup.sh again to carry on from here."
+            "Is the internet connection OK? To carry on from here, run: $MSOY setup"
     if [ $# -gt 2 ] && ! echo "$3  $2.part" | sha256sum --check --status; then
         die "This download isn't what it should be, so I won't use it: $1"
     fi
@@ -107,6 +107,8 @@ unpack_tool () { # name file folder
         ruffle)
             tar xzf "$2" -C "$3" --strip-components=1 --exclude='*.map'
             "$ROOT/portable/patch-ruffle.sh" "$3/ruffle.js" ;;
+        thane) cp "$2" "$3/avmthane"; chmod 755 "$3/avmthane" ;;
+        thanelib) cp "$2" "$3/thane.swc" ;;
         postgres)
             (cd "$3" && "$TOOLS/java/bin/jar" -J-XX:-UsePerfData xf "$2" && tar xJf postgres-linux-x86_64.txz &&
                 rm postgres-linux-x86_64.txz) ;;
@@ -129,6 +131,9 @@ while read -r sum name address; do
             download "$address" "$LIBS/$name" "$sum" ;;
     esac
 done < <(grep -E '^[0-9a-f]{64} ' "$ROOT/portable/downloads.txt")
+[[ "$("$TOOLS/thane/avmthane" 2>&1 || true)" == *usage:* ]] ||
+    die "The program that runs games doesn't start. Please install what it needs and try again:" "" \
+        "    sudo apt install zlib1g libstdc++6"
 # the server uses every library in there, so remove the ones that an update replaced
 for library in "$LIBS"/*/*; do
     grep -qF " ${library#"$LIBS"/} " "$ROOT/portable/downloads.txt" || rm -f "$library"
@@ -161,4 +166,4 @@ if [ ! -f "$RUN/database-ready" ]; then
 fi
 
 say "" "Whirled is ready. It uses $(du -sh "$ROOT" | cut -f1) of disk space." "" \
-    "To start it, run ./start.sh" "It will be at $SERVER_URL" ""
+    "It will be at $SERVER_URL" "To start it, run: $MSOY start" ""

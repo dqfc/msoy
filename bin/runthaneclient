@@ -1,77 +1,28 @@
-#!/bin/sh
+#!/bin/bash
 #
 # $Id$
 #
-# Runs a thane bureau client
+# Runs the server side of a game. The Whirled server starts one of these for each game that needs
+# it, and it stops by itself when nobody plays that game any more.
 
-NAME=msoy
-DESC="MetaSOY thane client"
-
-MSOY_HOME=`dirname $0 | sed s:/bin$::`
-HOSTNAME=`hostname`
-
-# Make sure our bureau id and port were properly supplied.
-if [ -z "$1" -o -z "$2" -o -z "$3" -o -z "$4" -o -z "$5" -o -z "$6" ]; then
+if [ $# != 6 ]; then
     echo "Usage: $0 confprefix bureauId connectToken server port windowToken"
-    echo "Parameters: $@"
     exit 255
 fi
+conf="$1"
+shift
 
-CONF_PREFIX=$1
-BUREAU_ID=$2
-CONNECT_TOKEN=$3
-CONNECT_SERVER=$4
-CONNECT_PORT=$5
-WINDOW_TOKEN=$6
-
-# Override settings with those from MSOY_HOME/dist/${CONF_PREFIX}-server.conf
-if [ -f $MSOY_HOME/dist/${CONF_PREFIX}-server.conf ]; then
-    . $MSOY_HOME/dist/${CONF_PREFIX}-server.conf
-else
-    echo "Can't load $MSOY_HOME/dist/${CONF_PREFIX}-server.conf; can't run bureau."
-    exit 255
-fi
-
-if [ -z "$THANE_INTERPRETER" ]; then
-    echo "Thane interpreter not set; can't run bureau."
-    exit 255
-fi
-
+root="$(cd "$(dirname "$0")/.." && pwd -P)"
+THANE_INTERPRETER=""
+[ -f "$root/dist/$conf-server.conf" ] && . "$root/dist/$conf-server.conf"
 if [ ! -x "$THANE_INTERPRETER" ]; then
-    THANE_INTERPRETER=$MSOY_HOME/$THANE_INTERPRETER
-fi
-
-if [ ! -x "$THANE_INTERPRETER" ]; then
-    echo "Thane interpreter not found; can't run bureau."
-    echo "THANE_INTERPRETER=$THANE_INTERPRETER"
+    echo "The program that runs games isn't here: $THANE_INTERPRETER"
     exit 255
 fi
 
-# gather all .abc files
-LIBS=$MSOY_HOME/dist/msoylib.abc
-
-# the 'main' abc file
-MAIN=$MSOY_HOME/dist/MsoyThaneClient.abc
-
-# if this thing crashes, we want to know as much as possible
-ulimit -c unlimited
-
-# Start up the server
-echo "Running $DESC"
-echo "------------------------------------------------------------------------------"
-echo "      Bureau ID: $BUREAU_ID"
-echo "    Interpreter: $THANE_INTERPRETER"
-echo "Deployment root: $MSOY_HOME"
-echo "          Token: $CONNECT_TOKEN"
-echo "         Server: $CONNECT_SERVER"
-echo "           Port: $CONNECT_PORT"
-echo "           Libs: $LIBS"
-echo "           Main: $MAIN"
-echo "   Window Token: $WINDOW_TOKEN"
-echo "------------------------------------------------------------------------------"
-
-$THANE_INTERPRETER -Dtimeout $LIBS $MAIN -- $BUREAU_ID $CONNECT_TOKEN \
-    $CONNECT_SERVER $CONNECT_PORT $WINDOW_TOKEN 2>&1
-EXIT_CODE=$?
-
-exit $EXIT_CODE
+# A game that goes wrong shouldn't take the rest down with it
+ulimit -c 0              # no copies of its memory on disk
+ulimit -v 1048576        # at most 1 GB of memory
+ulimit -n 64             # few files and connections
+cd "$root/dist" || exit 255
+exec env -i nice -n 5 "$THANE_INTERPRETER" -Dtimeout msoylib.abc MsoyThaneClient.abc -- "$@" 2>&1

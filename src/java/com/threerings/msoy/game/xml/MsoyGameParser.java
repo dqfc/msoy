@@ -18,11 +18,17 @@ import org.xml.sax.SAXException;
 
 import com.samskivert.xml.SetFieldRule;
 
+import com.threerings.orth.data.MediaDesc;
+
 import com.threerings.parlor.game.data.GameConfig;
 
+import com.threerings.msoy.data.all.DeploymentConfig;
+import com.threerings.msoy.data.all.HashMediaDesc;
+import com.threerings.msoy.data.all.MediaMimeTypes;
 import com.threerings.msoy.edgame.gwt.GameCode;
 import com.threerings.msoy.game.data.MsoyGameDefinition;
 import com.threerings.msoy.game.data.MsoyMatchConfig;
+import com.threerings.msoy.server.ServerConfig;
 
 /**
  * Parses game definitions into instances of {@link MsoyGameDefinition}.
@@ -64,13 +70,27 @@ public class MsoyGameParser extends WhirledGameParser
     {
         MsoyGameDefinition gameDef = (MsoyGameDefinition)parseGame(new StringReader(code.config));
         gameDef.setMediaPath(code.clientMedia.getMediaPath());
-        if (code.serverMedia != null) {
-            gameDef.setServerMediaPath(code.serverMedia.getMediaPath());
+        if (isServerCode(code.serverMedia)) {
+            // this is fetched by a program on this very computer, which doesn't know about HTTPS and
+            // may not be able to reach our public address
+            gameDef.setServerMediaPath(code.serverMedia.getMediaPath().replace(
+                DeploymentConfig.mediaURL,
+                "http://127.0.0.1:" + ServerConfig.httpPort + "/media/"));
             // give in-development games their own unique bureau
             int uniqueBureauGameId = Math.abs(code.gameId) * (code.isDevelopment ? -1 : 1);
             gameDef.setBureauId(String.valueOf(uniqueBureauGameId));
         }
         return gameDef;
+    }
+
+    /**
+     * Returns true if this can be used as the server code of a game. As that runs on our server, it
+     * may only be something that was uploaded as such, which not everyone can do.
+     */
+    public static boolean isServerCode (MediaDesc desc)
+    {
+        return (desc instanceof HashMediaDesc) &&
+            desc.getMimeType() == MediaMimeTypes.COMPILED_ACTIONSCRIPT_LIBRARY;
     }
 
     @Override // from GameParser

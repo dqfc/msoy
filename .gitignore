@@ -17,8 +17,9 @@ src/as/com/threerings/msoy/client/DeploymentConfig.as
 src/gwt/client/*/*Messages.java
 src/java/com/threerings/msoy/data/all/DeploymentConfig.java
 
-# made by setup.sh and start.sh
+# made by msoy
 run/
+backups/
 whirled.conf
 pages/js/flash.js
 pages/js/ruffle/

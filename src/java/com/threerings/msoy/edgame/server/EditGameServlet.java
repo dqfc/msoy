@@ -61,6 +61,7 @@ import com.threerings.msoy.game.server.persist.MsoyGameRepository;
 import com.threerings.msoy.game.server.persist.TrophyRepository;
 import com.threerings.msoy.group.data.all.GroupMembership;
 import com.threerings.msoy.group.server.persist.GroupRepository;
+import com.threerings.msoy.game.xml.MsoyGameParser;
 import com.threerings.msoy.item.data.ItemCodes;
 import com.threerings.msoy.item.data.all.GameItem;
 import com.threerings.msoy.item.data.all.MsoyItemType;
@@ -292,6 +293,10 @@ public class EditGameServlet extends MsoyServiceServlet
         if (!code.isDevelopment) {
             log.warning("Refusing update to non-development code.", "who", mrec.who(),
                         "game", code);
+            throw new ServiceException(ServiceCodes.E_ACCESS_DENIED);
+        }
+        if (code.serverMedia != null && !MsoyGameParser.isServerCode(code.serverMedia)) {
+            log.warning("Refusing server code of the wrong kind.", "who", mrec.who(), "game", code);
             throw new ServiceException(ServiceCodes.E_ACCESS_DENIED);
         }
         _mgameRepo.updateGameCode(GameCodeRecord.fromGameCode(code));

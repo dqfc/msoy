@@ -136,6 +136,12 @@ public abstract class AbstractUploadServlet extends HttpServlet
     protected void validateContent (UploadContext ctx)
         throws IOException, AccessDeniedException
     {
+        // this runs on our server when it's used in a game, so that's never for everyone
+        if (new FileItemUploadFile(ctx.file).getMimeType() ==
+                MediaMimeTypes.COMPILED_ACTIONSCRIPT_LIBRARY && !ctx.memrec.isSupport()) {
+            throw new AccessDeniedException(
+                "Only support staff may upload server code [who=" + ctx.memrec.who() + "].");
+        }
         if (!mayUploadFlash(ctx) && isFlash(ctx.file)) {
             final byte[] data = _checker.clean(ctx.file.getInputStream());
             if (data == null) {

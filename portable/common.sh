@@ -1,5 +1,5 @@
-# Shared by setup.sh, start.sh, stop.sh and update.sh. Everything we create lives inside the Whirled folder:
-# nothing is installed on the system, and /tmp and your home folder are left alone.
+# Shared by msoy and the scripts in this folder. Everything we create lives inside the Whirled
+# folder: nothing is installed on the system, and /tmp is left alone.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 CONF="$ROOT/whirled.conf"
@@ -9,6 +9,7 @@ LIBS="$RUN/libs"            # libraries
 LOGS="$RUN/logs"
 DB="$RUN/database"          # accounts, rooms, items: back this up, and pages/media too
 DIST="$ROOT/dist"           # the compiled server
+MSOY="${MSOY:-msoy}"        # what to call the msoy command when we tell people what to run
 
 # programs that we run must keep their temporary files in here too
 export TMPDIR="$RUN/tmp"
@@ -62,6 +63,24 @@ load_settings () {
     SERVER_HOST="${SERVER_URL#*://}"
     SERVER_HOST="${SERVER_HOST%%[:/]*}"
     [ -n "$MAIL_FROM" ] || MAIL_FROM="Whirled <whirled@$SERVER_HOST>"
+}
+
+# Says what's wrong with the settings, if anything.
+check_settings () {
+    [[ "$SERVER_URL" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?/$ ]] ||
+        echo "ADDRESS should be a name, an IP address, or a whole address that starts with https://"
+    local name
+    for name in HTTP_PORT WORLD_PORT WEB_SOCKET_PORT DATABASE_PORT; do
+        [[ "${!name}" =~ ^[1-9][0-9]{0,4}$ ]] && [ "${!name}" -le 65535 ] ||
+            echo "$name should be a number below 65536"
+    done
+    [ "$(printf '%s\n' "$HTTP_PORT" "$WORLD_PORT" "$WEB_SOCKET_PORT" "$DATABASE_PORT" | sort -u | wc -l)" = 4 ] ||
+        echo "Every port should be a different one"
+    [[ "$MEMORY" =~ ^[0-9]+[mMgG]$ ]] || echo "MEMORY should be something like 512M or 2G"
+    for name in CAPTCHA OPEN_FLASH_UPLOADS; do
+        [[ "${!name}" =~ ^(true|false)$ ]] || echo "$name should be true or false"
+    done
+    return 0
 }
 
 # The settings that end up inside the web pages and the Flash client.

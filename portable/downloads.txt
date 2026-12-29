@@ -110,3 +110,7 @@ df5376619a8e20b196c76500c27cc536b9a044c54fe40fc078ad2041db6d03b2 flash/funkinjec
 fe2cc488d6a5d7bea3847a2776556a31b9eced5fec0e325705939fc998f0ec58 tools/flex.zip https://fpdownload.adobe.com/pub/flex/sdk/flex_sdk_3.6a.zip
 f50ddff3308a65e2423ecfd94aefc200d7fe7e2a24d45c6aadb0a6cfbe9284c4 tools/postgres.jar https://repo1.maven.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-amd64/12.22.0/embedded-postgres-binaries-linux-amd64-12.22.0.jar
 33e36db218a69723bf9263ccaddcabf2a8cf59d4634e28fa89a60d6969357363 tools/ruffle.tar.gz https://registry.npmjs.org/@ruffle-rs/ruffle/-/ruffle-0.8.0.tgz
+
+# --- Thane by Three Rings, which runs the server side of games
+14838cbdafba4976a09f9eb279b4ea6bc2a7ae08078473303be1db48eaa22465 tools/thane https://raw.githubusercontent.com/greyhavens/thane/c037751562968a3ad07471d152cf259d949c1bf8/bin/Linux-64/avmthane
+15a656aabb61e6cc09062c35d9e91aac98236acbed3e20b0ee5368b1ac74dd49 tools/thanelib.swc https://raw.githubusercontent.com/greyhavens/thane/c037751562968a3ad07471d152cf259d949c1bf8/bin/thane.swc
