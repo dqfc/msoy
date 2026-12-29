@@ -13,7 +13,6 @@ import com.google.gwt.user.client.DeferredCommand;
 import com.google.gwt.user.client.ui.ButtonBase;
 import com.google.gwt.user.client.ui.CheckBox;
 import com.google.gwt.user.client.ui.FlowPanel;
-import com.google.gwt.user.client.ui.Frame;
 import com.google.gwt.user.client.ui.HasAlignment;
 import com.google.gwt.user.client.ui.ListBox;
 import com.google.gwt.user.client.ui.PasswordTextBox;
@@ -183,11 +182,6 @@ public class RegisterPanel extends FlowPanel
 
     protected void setComplete (WebUserService.RegisterData session)
     {
-        if (!DeploymentConfig.devDeployment) {
-            add(createAdWordsTracker());
-            add(createBeacon(session.entryVector));
-        }
-
         CShell.frame.dispatchDidLogon(session);
     }
 
@@ -254,24 +248,6 @@ public class RegisterPanel extends FlowPanel
         add(MsoyUI.createLabel(_cmsgs.regiNotThirteen(), "errorPopup"));
     }
 
-    protected static Widget createAdWordsTracker ()
-    {
-        Frame tracker = new Frame("./googleconversion.html");
-        tracker.setStyleName("AdWordsFrame");
-        return tracker;
-    }
-
-    protected static Widget createBeacon (String vector)
-    {
-        for (String[] entry : BEACONS) {
-            final String vecpat = entry[0], url = entry[1];
-            if (vector != null && vector.startsWith(vecpat)) {
-                return MsoyUI.createImage(url, "Beacon");
-            }
-        }
-        return null;
-    }
-
     // /**
     //  * Dropdown of ages which produces a date in the same format as the DateFields class.
     //  */
@@ -312,11 +288,6 @@ public class RegisterPanel extends FlowPanel
     protected static final ShellMessages _cmsgs = GWT.create(ShellMessages.class);
     protected static final ServerMessages _smsgs = GWT.create(ServerMessages.class);
     protected static final WebUserServiceAsync _usersvc = GWT.create(WebUserService.class);
-
-    // post-registration beacon URLs: yay for partners!
-    protected static final String[][] BEACONS = new String[][] {
-        { "a.shizmoo", "http://server.cpmstar.com/action.aspx?advertiserid=275&gif=1" }
-    };
 
     protected static final String NOT_THIRTEEN_COOKIE = "areq";
 }

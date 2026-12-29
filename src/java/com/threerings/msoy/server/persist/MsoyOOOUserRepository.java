@@ -22,11 +22,9 @@ import com.samskivert.depot.Ops;
 import com.samskivert.depot.PersistenceContext;
 import com.samskivert.depot.clause.Join;
 import com.samskivert.depot.clause.Where;
-import com.samskivert.depot.expression.SQLExpression;
 
 import com.threerings.presents.annotation.BlockingThread;
 
-import com.threerings.underwire.server.persist.SupportRepository;
 import com.threerings.user.OOOUser;
 import com.threerings.user.depot.DepotUserRepository;
 import com.threerings.user.depot.OOOUserRecord;
@@ -50,7 +48,6 @@ import com.threerings.msoy.data.all.MemberMailUtil;
  */
 @Singleton @BlockingThread
 public class MsoyOOOUserRepository extends DepotUserRepository
-    implements SupportRepository
 {
     @Inject public MsoyOOOUserRepository (PersistenceContext ctx)
     {
@@ -104,31 +101,10 @@ public class MsoyOOOUserRepository extends DepotUserRepository
         }
     }
 
-    // from SupportRepository
-    public OOOUser loadUserByAccountName (String accountName)
-    {
-        // this is some hackery that we do to integerate Underwire with Whirled: we provide
-        // MemberRecord.memberId to Underwire as the account's string name, then when Underwire
-        // looks up accounts by name, we turn the string back into a memberId, look up the email
-        // address for that member and then use that to load the OOOUser record for the member in
-        // question; the only guarantee is that MemberRecord.accountName == OOOUser.email,
-        // remember: MemberRecord.memberId != OOOUser.userId
-        int memberId;
-        try {
-            memberId = Integer.valueOf(accountName);
-        } catch (NumberFormatException nfe) {
-            return null;
-        }
-        SQLExpression<?> joinCondition = Ops.and(
-                MemberRecord.MEMBER_ID.eq(memberId),
-                OOOUserRecord.EMAIL.eq(MemberRecord.ACCOUNT_NAME));
-        return toUser(load(OOOUserRecord.class, new Join(MemberRecord.class, joinCondition)));
-    }
-
     @Override // documentation inherited
     public List<Tuple<Integer, String>> getUsersOfMachIdent (String machIdent)
     {
-        // We need to return the email as our "username" for underwire
+        // We need to return the email as our "username"
         List<Tuple<Integer,String>> users = Lists.newArrayList();
         Join join = new Join(UserIdentRecord.class, Ops.and(
                                  OOOUserRecord.USER_ID.eq(UserIdentRecord.USER_ID),
@@ -142,7 +118,7 @@ public class MsoyOOOUserRepository extends DepotUserRepository
     @Override // documentation inherited
     public List<Tuple<Integer, String>> getUsersOfMachIdents (String[] idents)
     {
-        // We need to return the email as our "username" for underwire
+        // We need to return the email as our "username"
         List<Tuple<Integer,String>> users = Lists.newArrayList();
         Join join = new Join(UserIdentRecord.class, Ops.and(
                                  OOOUserRecord.USER_ID.eq(UserIdentRecord.USER_ID),
@@ -156,7 +132,7 @@ public class MsoyOOOUserRepository extends DepotUserRepository
     @Override // documentation inherited
     public String[] getUsernames (String email)
     {
-        // We need to return the email as our "username" for underwire
+        // We need to return the email as our "username"
         List<String> usernames = Lists.newArrayList();
         Where where = new Where(OOOUserRecord.EMAIL, email);
         for (OOOUserRecord record : findAll(OOOUserRecord.class, where)) {

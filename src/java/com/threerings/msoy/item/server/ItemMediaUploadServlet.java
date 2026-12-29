@@ -66,6 +66,8 @@ public class ItemMediaUploadServlet extends AbstractUploadServlet
                 ctx.file.getContentType() + ", name=" + ctx.file.getName() + "].");
         }
 
+        validateMediaType(ctx, mimeType);
+
         // now we can validate the file size
         validateFileLength(mimeType, ctx.uploadLength);
 

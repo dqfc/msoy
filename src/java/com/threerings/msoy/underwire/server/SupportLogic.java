@@ -9,14 +9,10 @@ import com.google.inject.Singleton;
 import com.samskivert.util.Invoker;
 import com.samskivert.util.StringUtil;
 
-import com.samskivert.depot.PersistenceContext;
 
 import com.threerings.presents.annotation.BlockingThread;
 import com.threerings.presents.annotation.MainInvoker;
 
-import com.threerings.underwire.server.persist.EventRecord;
-import com.threerings.underwire.server.persist.UnderwireRepository;
-import com.threerings.underwire.web.data.Event;
 import com.threerings.user.OOOUser;
 
 import com.threerings.msoy.data.all.MemberName;
@@ -25,6 +21,9 @@ import com.threerings.msoy.person.server.persist.ProfileRecord;
 import com.threerings.msoy.person.server.persist.ProfileRepository;
 import com.threerings.msoy.server.MemberLocator;
 import com.threerings.msoy.server.persist.MemberRepository;
+import com.threerings.msoy.underwire.gwt.SupportEvent;
+import com.threerings.msoy.underwire.server.persist.SupportEventRecord;
+import com.threerings.msoy.underwire.server.persist.SupportEventRepository;
 import com.threerings.msoy.web.gwt.Pages;
 
 import static com.threerings.msoy.Log.log;
@@ -35,22 +34,17 @@ import static com.threerings.msoy.Log.log;
 @Singleton @BlockingThread
 public class SupportLogic
 {
-    @Inject public SupportLogic (PersistenceContext perCtx)
-    {
-        _underRepo = new UnderwireRepository(perCtx);
-    }
-
     /**
      * Adds an auto-ban event record to the user.
      */
     public void reportAutoBan (OOOUser user, String reason)
     {
         MemberName name = _memberRepo.loadMemberName(user.email);
-        EventRecord event = new EventRecord();
+        SupportEventRecord event = new SupportEventRecord();
         event.source = Integer.toString(name.getId());
         event.sourceHandle = name.toString();
         event.chatHistory = "";
-        event.status = Event.RESOLVED_CLOSED;
+        event.status = SupportEvent.RESOLVED_CLOSED;
         event.subject = reason;
         _underRepo.insertEvent(event);
     }
@@ -58,7 +52,7 @@ public class SupportLogic
     /**
      * Adds a complaint record to the underwire event queue.
      */
-    public void addComplaint (EventRecord event, int targetId)
+    public void addComplaint (SupportEventRecord event, int targetId)
     {
         // load the target information if necessary
         if (event.target == null) {
@@ -77,10 +71,10 @@ public class SupportLogic
 
     public void addProfileComplaint (MemberName source, int targetId, String description)
     {
-        EventRecord event = new EventRecord();
+        SupportEventRecord event = new SupportEventRecord();
         event.source = Integer.toString(source.getId());
         event.sourceHandle = source.toString();
-        event.status = Event.OPEN;
+        event.status = SupportEvent.OPEN;
         event.subject = description;
 
         // Include their current status in the report
@@ -96,10 +90,10 @@ public class SupportLogic
     public void addMessageComplaint (MemberName source, int targetId, String message,
                                      String subject, String link)
     {
-        final EventRecord event = new EventRecord();
+        final SupportEventRecord event = new SupportEventRecord();
         event.source = Integer.toString(source.getId());
         event.sourceHandle = source.toString();
-        event.status = Event.OPEN;
+        event.status = SupportEvent.OPEN;
         event.subject = subject;
         event.link = link;
         event.chatHistory = message.replaceAll("<br/>", "");
@@ -124,10 +118,10 @@ public class SupportLogic
      */
     public void addNote (MemberName source, int targetId, String subj, String note, String link)
     {
-        EventRecord event = new EventRecord();
+        SupportEventRecord event = new SupportEventRecord();
         event.source = String.valueOf(source.getId());
         event.sourceHandle = source.toString();
-        event.status = Event.RESOLVED_CLOSED;
+        event.status = SupportEvent.RESOLVED_CLOSED;
         event.subject = subj;
         event.link = link;
         event.target = String.valueOf(targetId);
@@ -146,11 +140,11 @@ public class SupportLogic
      */
     public void addTheftReport (MemberName thief, ItemRecord newItem, ItemRecord existingItem)
     {
-        EventRecord event = new EventRecord();
+        SupportEventRecord event = new SupportEventRecord();
         event.source = "";
         event.target = String.valueOf(thief.getId());
         event.targetHandle = thief.toString();
-        event.status = Event.OPEN;
+        event.status = SupportEvent.OPEN;
         event.subject = "[auto] Duplicate item";
         event.link = Pages.STUFF.makeURL("d", newItem.getType(), newItem.itemId);
         event.chatHistory = "This item appears to conflict with '" + existingItem.name + "': " +
@@ -158,10 +152,10 @@ public class SupportLogic
         _underRepo.insertEvent(event);
     }
 
-    protected UnderwireRepository _underRepo;
 
     @Inject protected @MainInvoker Invoker _invoker;
     @Inject protected MemberLocator _locator;
     @Inject protected MemberRepository _memberRepo;
     @Inject protected ProfileRepository _profileRepo;
+    @Inject protected SupportEventRepository _underRepo;
 }

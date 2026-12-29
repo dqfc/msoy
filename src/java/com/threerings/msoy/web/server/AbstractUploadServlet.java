@@ -27,6 +27,7 @@ import com.samskivert.servlet.util.CookieUtil;
 
 import com.threerings.msoy.admin.server.persist.MediaBlacklistRepository;
 import com.threerings.msoy.data.all.HashMediaDesc;
+import com.threerings.msoy.data.all.MediaMimeTypes;
 import com.threerings.msoy.server.ServerConfig;
 import com.threerings.msoy.server.persist.MemberRecord;
 import com.threerings.msoy.web.gwt.WebCreds;
@@ -119,6 +120,28 @@ public abstract class AbstractUploadServlet extends HttpServlet
         }
         // In this base class: that's good enough for us. They're a user. We could potentially
         // log who they are if we see abuse.
+    }
+
+    /**
+     * Checks that this user may upload media of the specified type. Flash movies are programs that
+     * run in the browser of everyone who sees them. Browsers no longer have the Flash plugin, which
+     * used to wall movies off from one another, so by default we only take them from support staff.
+     */
+    protected void validateMediaType (UploadContext ctx, byte mimeType)
+        throws AccessDeniedException
+    {
+        switch (mimeType) {
+        case MediaMimeTypes.APPLICATION_SHOCKWAVE_FLASH:
+        case MediaMimeTypes.APPLICATION_ZIP: // remixable movies
+        case MediaMimeTypes.APPLICATION_ZIP_NOREMIX:
+        case MediaMimeTypes.APPLICATION_JAVA_ARCHIVE:
+        case MediaMimeTypes.COMPILED_ACTIONSCRIPT_LIBRARY:
+            if (!ServerConfig.openFlashUploads && !ctx.memrec.isSupport()) {
+                throw new AccessDeniedException(
+                    "Only support staff may upload Flash [who=" + ctx.memrec.who() + "].");
+            }
+            break;
+        }
     }
 
     /**

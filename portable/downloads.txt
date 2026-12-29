@@ -1,0 +1,112 @@
+# Everything setup.sh downloads apart from source code: checksum, name, address.
+# A download that doesn't match its checksum is refused.
+
+# --- libraries used by the server
+2881c79c9d6ef01c58e62beea13e9d1ac8b8baa16f2fc198ad6e6776defdcdd3 server/activation-1.1.jar https://repo1.maven.org/maven2/javax/activation/activation/1.1/activation-1.1.jar
+98c851ed12c514cb0d8e1ee68177118e515858a9c41e4580d10313e2c8f635d6 server/amqp-client-1.7.2.jar https://repo1.maven.org/maven2/com/rabbitmq/amqp-client/1.7.2/amqp-client-1.7.2.jar
+48ba36fb928cd1a5dcf56bcf62ef7f723309269eb11bbc1f09376f9147327aa2 server/antisamy-1.4.jar https://repo1.maven.org/maven2/org/owasp/antisamy/1.4/antisamy-1.4.jar
+0addec670fedcd3f113c5c8091d783280d23f75e3acb841b61a9cdb079376a08 server/aopalliance-1.0.jar https://repo1.maven.org/maven2/aopalliance/aopalliance/1.0/aopalliance-1.0.jar
+77bfecf19681aa9e70da5fac59baf81ca2f8db79138177993096636956c195f0 server/args4j-2.0.8.jar https://repo1.maven.org/maven2/args4j/args4j/2.0.8/args4j-2.0.8.jar
+17731fe321a7a7cc3b56cb797634b8ec29fa0322004886a1523bbc7bc7eecf71 server/avalon-framework-4.1.3.jar https://repo1.maven.org/maven2/avalon-framework/avalon-framework/4.1.3/avalon-framework-4.1.3.jar
+91694732cee7c2b2b8bf6792842867407eaa816be065087f1f444fc06b46b578 server/batik-css-1.7.jar https://repo1.maven.org/maven2/org/apache/xmlgraphics/batik-css/1.7/batik-css-1.7.jar
+de85a6de7cdd36ee9ff28dfe7e03d515be92a702d61028f8928c0cd56f1ee375 server/batik-ext-1.7.jar https://repo1.maven.org/maven2/org/apache/xmlgraphics/batik-ext/1.7/batik-ext-1.7.jar
+9e3f1f53bfccdc942dbe2ceaa94ffe23c63ba3703e40941572205420dfcad81e server/batik-util-1.7.jar https://repo1.maven.org/maven2/org/apache/xmlgraphics/batik-util/1.7/batik-util-1.7.jar
+13543939b86e3bb8339019d6acc08ecb04e4b095a82baf984e505b3afb54742a server/commons-beanutils-1.8.0.jar https://repo1.maven.org/maven2/commons-beanutils/commons-beanutils/1.8.0/commons-beanutils-1.8.0.jar
+dbdac3b81a1c22a1d09b8c4a1c55b00af4767bd068838651c04c2f130172a207 server/commons-beanutils-core-1.7.0.jar https://repo1.maven.org/maven2/commons-beanutils/commons-beanutils-core/1.7.0/commons-beanutils-core-1.7.0.jar
+7c0c4dc03175c3a64c5b112592b70302d88be9738888b8c04029ab29ea3a3641 server/commons-cli-1.1.jar https://repo1.maven.org/maven2/commons-cli/commons-cli/1.1/commons-cli-1.1.jar
+c7956fe621708e45314ebdf6a35e35c57f2ff80ba9c85dfafb1e43620af6c797 server/commons-codec-1.5.jar https://repo1.maven.org/maven2/commons-codec/commons-codec/1.5/commons-codec-1.5.jar
+87363a4c94eaabeefd8b930cb059f66b64c9f7d632862f23de3012da7660047b server/commons-collections-3.2.1.jar https://repo1.maven.org/maven2/commons-collections/commons-collections/3.2.1/commons-collections-3.2.1.jar
+e5c824dd43b40517a111da36887c2b1233a1128f0a8fa464f6b32e5b78163998 server/commons-configuration-1.5.jar https://repo1.maven.org/maven2/commons-configuration/commons-configuration/1.5/commons-configuration-1.5.jar
+6e98bfd0a5a9b08b4e1af3f51bd8f5cfc7b094cf87c087ad00165e0c0b9e5179 server/commons-digester-2.0.jar https://repo1.maven.org/maven2/commons-digester/commons-digester/2.0/commons-digester-2.0.jar
+47f63b9b2c66f467b9d40cb3c3e4364a74eb6578a6e9cc145c2df3c3e65f9472 server/commons-fileupload-1.2.1.jar https://repo1.maven.org/maven2/commons-fileupload/commons-fileupload/1.2.1/commons-fileupload-1.2.1.jar
+dbd4953d013e10e7c1cc3701a3e6ccd8c950c892f08d804fabfac21705930443 server/commons-httpclient-3.1.jar https://repo1.maven.org/maven2/commons-httpclient/commons-httpclient/3.1/commons-httpclient-3.1.jar
+a7f713593007813bf07d19bd1df9f81c86c0719e9a0bb2ef1b98b78313fc940d server/commons-io-1.4.jar https://repo1.maven.org/maven2/commons-io/commons-io/1.4/commons-io-1.4.jar
+2c73b940c91250bc98346926270f13a6a10bb6e29d2c9316a70d134e382c873e server/commons-lang-2.4.jar https://repo1.maven.org/maven2/commons-lang/commons-lang/2.4/commons-lang-2.4.jar
+9e8d01f172301b966f1f404aa6fc0bdbec478ae9197256ad95bfcad1ef927601 server/commons-logging-1.1.jar https://repo1.maven.org/maven2/commons-logging/commons-logging/1.1/commons-logging-1.1.jar
+b11d377b24a645a756995a788e56d5447393f54164deb43fd3366db0060e8ec6 server/depot-1.6.jar https://repo1.maven.org/maven2/com/samskivert/depot/1.6/depot-1.6.jar
+72c0376eeada02372ef39d81de99bb809ab805c16a22606e15f82e4459cf9a14 server/ehcache-1.6.0.jar https://repo1.maven.org/maven2/net/sf/ehcache/ehcache/1.6.0/ehcache-1.6.0.jar
+37ffbb89b9b060ada12ee98a56e0da84b12c452bde786300df2c0bd4f18ec766 server/facebook-java-api-3.0.4.jar https://repo1.maven.org/maven2/com/google/code/facebookapi/facebook-java-api/3.0.4/facebook-java-api-3.0.4.jar
+e7bc3bb07273a96e4450f669dd28ba5ae8fea284118c385b4eaaa3f659d63ca1 server/facebook-java-api-schema-3.0.4.jar https://repo1.maven.org/maven2/com/google/code/facebookapi/facebook-java-api-schema/3.0.4/facebook-java-api-schema-3.0.4.jar
+44cff642bb75c03697975bb39c64e9a06a89c1b875b6f8d18e6a9a717ca944c0 server/getdown-1.1.jar https://repo1.maven.org/maven2/com/threerings/getdown/1.1/getdown-1.1.jar
+8b12b5563b6db78f4697f8c1108bd0d0fd437cedee928ac1645df4b7361d1dda server/gson-1.4.jar https://repo1.maven.org/maven2/com/google/code/gson/gson/1.4/gson-1.4.jar
+d69df3331840605ef0e5fe4add60f2d28e870e3820937ea29f713d2035d9ab97 server/guava-14.0.1.jar https://repo1.maven.org/maven2/com/google/guava/guava/14.0.1/guava-14.0.1.jar
+9fb545199584a41e8064e1232ca3f3c757366b27fc7aa488ac0fc98263642756 server/guice-2.0.jar https://repo1.maven.org/maven2/com/google/inject/guice/2.0/guice-2.0.jar
+a080af79f5c0bfd431ad337f28ad4e17d6f7e983235aa10dd0ea1dc355938d0c server/guice-multibindings-2.0.jar https://repo1.maven.org/maven2/com/google/inject/extensions/guice-multibindings/2.0/guice-multibindings-2.0.jar
+475488a46f0cfcfb8bcb2bb4e686feab73a8ab75f3d7a053d2441a5c19fe3ff8 server/gwt-servlet-2.6.1.jar https://repo1.maven.org/maven2/com/google/gwt/gwt-servlet/2.6.1/gwt-servlet-2.6.1.jar
+eba2981da82477d06ee0e645b2ee18db227b8820fc9534d0cc4394becd1814c3 server/gwt-utils-1.7.1.jar https://repo1.maven.org/maven2/com/threerings/gwt-utils/1.7.1/gwt-utils-1.7.1.jar
+0361d1493ff0d94f861359efea91200720635072134792efb7217f6e09d5cffb server/hamcrest-core-1.1.jar https://repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.1/hamcrest-core-1.1.jar
+55f9cf74e16ddadcb212afbb73bfd4b9b3dcb47eba79a48421cede9b303bce3f server/jaxb-api-2.2.6.jar https://repo1.maven.org/maven2/javax/xml/bind/jaxb-api/2.2.6/jaxb-api-2.2.6.jar
+4d94e8529c5700166889458c15500a38778d12e2c9799adbc5bf856a9268a18f server/jaxb-impl-2.1.9.jar https://repo1.maven.org/maven2/com/sun/xml/bind/jaxb-impl/2.1.9/jaxb-impl-2.1.9.jar
+be5805392060c71474bf6c9a67a099471274d30b83eef84bfc4e0889a4f1dcc0 server/jcip-annotations-1.0.jar https://repo1.maven.org/maven2/net/jcip/jcip-annotations/1.0/jcip-annotations-1.0.jar
+7209d701ff1dfc0906818f695d6b21fca7972385de056d6d53260380644e4358 server/jetty-6.1.25.jar https://repo1.maven.org/maven2/org/mortbay/jetty/jetty/6.1.25/jetty-6.1.25.jar
+443d6ba08e2ac56233e5dcba9edfab83290e5867fa0c3a356eb6118f4e29999d server/jetty-continuation-7.4.3.v20110701.jar https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-continuation/7.4.3.v20110701/jetty-continuation-7.4.3.v20110701.jar
+828d21fc5008c085e3bdc4234b527762659fb75101447c8bcd6be90f059c829b server/jetty-http-7.4.3.v20110701.jar https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-http/7.4.3.v20110701/jetty-http-7.4.3.v20110701.jar
+2233e83f5a0acfd5fac216a72ce13a531ea76412c5ed2c77898ac141f68a40a3 server/jetty-io-7.4.3.v20110701.jar https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-io/7.4.3.v20110701/jetty-io-7.4.3.v20110701.jar
+a64f9778b05bf58b66b6eae7164b7888d1c5fb3abe0eda23e8812ab8f9b7ac1d server/jetty-security-7.4.3.v20110701.jar https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-security/7.4.3.v20110701/jetty-security-7.4.3.v20110701.jar
+9539b7ac9af58e11bfcad6c9e8797f0e7ecbbdf67d36a7886d59ca80f03375d4 server/jetty-server-7.4.3.v20110701.jar https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-server/7.4.3.v20110701/jetty-server-7.4.3.v20110701.jar
+2a9ac6188edaec400d3950b189b78ded301c58061139f2aa2be92c61e14e4545 server/jetty-servlet-7.4.3.v20110701.jar https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-servlet/7.4.3.v20110701/jetty-servlet-7.4.3.v20110701.jar
+a8738dbf11902c0be7c66c043d3d99ae5b4b6442f3fc4932de57f60835f88103 server/jetty-util-6.1.25.jar https://repo1.maven.org/maven2/org/mortbay/jetty/jetty-util/6.1.25/jetty-util-6.1.25.jar
+32b130bc358caf9250560056f5a570bddb1260696dc5e3db4c9505292eb4c202 server/jetty-util-7.4.3.v20110701.jar https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-util/7.4.3.v20110701/jetty-util-7.4.3.v20110701.jar
+c4f2825cda21e55af2d0d3a731701b2db90df3294efc56c0772b7b790f922144 server/jmustache-1.10.jar https://repo1.maven.org/maven2/com/samskivert/jmustache/1.10/jmustache-1.10.jar
+055be110a570f9cda3eba8d70a006ff46c77a048bc67868524879211c48b330a server/json-20090211.jar https://repo1.maven.org/maven2/org/json/json/20090211/json-20090211.jar
+a1a922d0d9b6d183ed3800dfac01d1e1eb159f0e8c6f94736931c1def54a941f server/jsr250-api-1.0.jar https://repo1.maven.org/maven2/javax/annotation/jsr250-api/1.0/jsr250-api-1.0.jar
+905721a0eea90a81534abb7ee6ef4ea2e5e645fa1def0a5cd88402df1b46c9ed server/jsr305-1.3.9.jar https://repo1.maven.org/maven2/com/google/code/findbugs/jsr305/1.3.9/jsr305-1.3.9.jar
+36a747ca1e0b86f6ea88055b8723bb87030d627766da6288bf077afdeeb0f75a server/junit-4.10.jar https://repo1.maven.org/maven2/junit/junit/4.10/junit-4.10.jar
+7ae3fdde7ab0cae4735a2aec04381ad9b6e25c93d24205f3ed315d9866f12fe1 server/log4j-1.2.16.jar https://repo1.maven.org/maven2/log4j/log4j/1.2.16/log4j-1.2.16.jar
+7ea93b4fc21f3d05ed224b168a025f864db75ddfddc2343e1ec29a386d7501e0 server/logkit-1.0.1.jar https://repo1.maven.org/maven2/logkit/logkit/1.0.1/logkit-1.0.1.jar
+294f0b3fbc55e0fcf7b20370a57846f5d7edf9f5cfa7dfaea01eb1aad178eac3 server/mail-1.4.1.jar https://repo1.maven.org/maven2/javax/mail/mail/1.4.1/mail-1.4.1.jar
+adf80ccb0eb5186f80a6bfabf187aaccaeea19a7cb5405735b3fabef8a60a4e2 server/mina-core-1.1.3.jar https://repo1.maven.org/maven2/org/apache/mina/mina-core/1.1.3/mina-core-1.1.3.jar
+1dc0f3aa7104287a8cc3775ea47c4f10d6bb0e8e952959d6349c6a9665a3fe3e server/mina-filter-ssl-1.1.3.jar https://repo1.maven.org/maven2/org/apache/mina/mina-filter-ssl/1.1.3/mina-filter-ssl-1.1.3.jar
+322963972050393bf7579a5780bfdfe5e69b9e82b2bc196be0c96946f352c04d server/narya-1.9.jar https://repo1.maven.org/maven2/com/threerings/narya/1.9/narya-1.9.jar
+7580bbf927c939ffb81139ec42fec395f7228c1d81ca8757261e119e7876cc80 server/nekohtml-1.9.12.jar https://repo1.maven.org/maven2/net/sourceforge/nekohtml/nekohtml/1.9.12/nekohtml-1.9.12.jar
+4e704aa9b648a5c234b65e27f8b1827be8bd09c023738f8baf8b543a5d4135e2 server/nenya-1.2.jar https://repo1.maven.org/maven2/com/threerings/nenya/1.2/nenya-1.2.jar
+4038f59788d9c515d8c936e7a78c4caaf8516b35c293ba168858e2cec6c7b159 server/ooo-app-1.0.jar https://repo1.maven.org/maven2/com/threerings/ooo-app/1.0/ooo-app-1.0.jar
+9d446057e69e32ad571a63bcc62554b31a83f22195cc39719537cde26eeba434 server/ooo-cron-1.1.jar https://repo1.maven.org/maven2/com/threerings/ooo-cron/1.1/ooo-cron-1.1.jar
+bed6ba231823b2bfe7cd0ea40c1ff2b568f82408364632c4db255a254285f9be server/ooo-facebook-1.1.jar https://repo1.maven.org/maven2/com/threerings/ooo-facebook/1.1/ooo-facebook-1.1.jar
+ed0ed4415f065ba9510ef3625198deb67c37fe629c684990fb74a8662a4e0fdc server/ooo-user-1.2.jar https://repo1.maven.org/maven2/com/threerings/ooo-user/1.2/ooo-user-1.2.jar
+de9393475ab58e17a5acac8dcee0478f0e2da39aa56800ab60f0dac8ff08a9dd server/ooo-util-1.4.1.jar https://repo1.maven.org/maven2/com/threerings/ooo-util/1.4.1/ooo-util-1.4.1.jar
+e00ccdad5df7eb43fdee44232ef64602bf63807c2d133a7be83ba09fd49af26e server/oro-2.0.8.jar https://repo1.maven.org/maven2/oro/oro/2.0.8/oro-2.0.8.jar
+188976721ead8e8627eb6d8389d500dccc0c9bebd885268a3047180274a6031e server/postgresql-42.7.4.jar https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.4/postgresql-42.7.4.jar
+55437f515b85f089e81de8b302354ad1a025537249b323d177a906787c46e448 server/pulse-1.5.jar https://repo1.maven.org/maven2/com/threerings/pulse/1.5/pulse-1.5.jar
+8150201c5dce4764de0c63a5be8bda4336d3c7144d222df262a527c944cb15c1 server/quartz-1.6.1.jar https://repo1.maven.org/maven2/org/opensymphony/quartz/quartz/1.6.1/quartz-1.6.1.jar
+740f0a8392f22c0ece47a79144ced14f6079e02da888e405855923e043414ed2 server/restfb-1.6.9.jar https://repo1.maven.org/maven2/com/restfb/restfb/1.6.9/restfb-1.6.9.jar
+fc562492b21025d8c1230468285894369046a2ac827797217b852019f6356fec server/runtime-0.4.1.5.jar https://repo1.maven.org/maven2/org/jvnet/jaxb2_commons/runtime/0.4.1.5/runtime-0.4.1.5.jar
+4e422d51207bfb39bbdbabb3e9e6224a65535213b28aac27cf94f48eeebc4fc1 server/samskivert-1.5.jar https://repo1.maven.org/maven2/com/samskivert/samskivert/1.5/samskivert-1.5.jar
+068756096996fe00f604ac3b6672d6f663dc777ea4a83056e240d0456e77e472 server/servlet-api-2.5-20081211.jar https://repo1.maven.org/maven2/org/mortbay/jetty/servlet-api/2.5-20081211/servlet-api-2.5-20081211.jar
+c658ea360a70faeeadb66fb3c90a702e4142a0ab7768f9ae9828678e0d9ad4dc server/servlet-api-2.5.jar https://repo1.maven.org/maven2/javax/servlet/servlet-api/2.5/servlet-api-2.5.jar
+df6d528cf53de1df51ef1544b6e0e55c7b0ba604b420cf548a6c639d461f7348 server/slf4j-api-1.4.3.jar https://repo1.maven.org/maven2/org/slf4j/slf4j-api/1.4.3/slf4j-api-1.4.3.jar
+120a9d9f2dc2e139e927454d324b7071da985ea0626cf4b4cc845ee70c11c063 server/slf4j-log4j12-1.4.3.jar https://repo1.maven.org/maven2/org/slf4j/slf4j-log4j12/1.4.3/slf4j-log4j12-1.4.3.jar
+df6905a047b05e23bc91f03ba57ac2f87c1ddf83e048aa0e5bd13169d5ebf0d9 server/stax-1.2.0.jar https://repo1.maven.org/maven2/stax/stax/1.2.0/stax-1.2.0.jar
+d1968436fc216c901fb9b82c7e878b50fd1d30091676da95b2edd3a9c0ccf92e server/stax-api-1.0.1.jar https://repo1.maven.org/maven2/stax/stax-api/1.0.1/stax-api-1.0.1.jar
+8cd671390705937da65669cf236a46e1479a6160224811745bf3e77aff12ea85 server/toybox-1.1.jar https://repo1.maven.org/maven2/com/threerings/toybox/1.1/toybox-1.1.jar
+a394d52a9b7fe2bb14f0718d2b3c8308ffe8f37e911956012398d55c9f9f9b54 server/validation-api-1.0.0.GA-sources.jar https://repo1.maven.org/maven2/javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA-sources.jar
+e459f313ebc6db2483f8ceaad39af07086361b474fa92e40f442e8de5d9895dc server/validation-api-1.0.0.GA.jar https://repo1.maven.org/maven2/javax/validation/validation-api/1.0.0.GA/validation-api-1.0.0.GA.jar
+fa0fdabd3d042b9c04293f86996d62f707ad3041281611b67b4b3eaa8a24cf59 server/velocity-1.6.4.jar https://repo1.maven.org/maven2/org/apache/velocity/velocity/1.6.4/velocity-1.6.4.jar
+c6490e2bcf9cde3e3d2643dfd85ea8df93136494c8b4f81157351e04a2caf450 server/vilya-1.3.jar https://repo1.maven.org/maven2/com/threerings/vilya/1.3/vilya-1.3.jar
+97c183d35b596c6a010dfea967ca1e67f67696806535dcef5be17ffb2692cfd6 server/ws-commons-util-1.0.2.jar https://repo1.maven.org/maven2/org/apache/ws/commons/util/ws-commons-util/1.0.2/ws-commons-util-1.0.2.jar
+f95f3ad141bdff5a64962f6c26b4f18ecf0975cd3a68802712284b9e6db37e1b server/xercesImpl-2.8.1.jar https://repo1.maven.org/maven2/xerces/xercesImpl/2.8.1/xercesImpl-2.8.1.jar
+ec225a1c66d4505fecd1ad7644ce4477e626f439fd9230dbf8338cebdfc3a0e5 server/xml-apis-1.3.03.jar https://repo1.maven.org/maven2/xml-apis/xml-apis/1.3.03/xml-apis-1.3.03.jar
+d0b4887dc34d57de49074a58affad439a013d0baffa1a8034f8ef2a5ea191646 server/xml-apis-ext-1.3.04.jar https://repo1.maven.org/maven2/xml-apis/xml-apis-ext/1.3.04/xml-apis-ext-1.3.04.jar
+686b3b6331827ecc771be67a49d668d92aa6c7dceb6ffe0045edd84483052d4c server/xmlrpc-client-3.1.2.jar https://repo1.maven.org/maven2/org/apache/xmlrpc/xmlrpc-client/3.1.2/xmlrpc-client-3.1.2.jar
+692ed4d8975368adac2663ad4a481e639c9b19e82c5b5f96d2631d20702f1f96 server/xmlrpc-common-3.1.2.jar https://repo1.maven.org/maven2/org/apache/xmlrpc/xmlrpc-common/3.1.2/xmlrpc-common-3.1.2.jar
+4bbe472be9f4ab615f66d93c1b8c76b6ab5ff3ba17d7e9afff505b930589ac32 server/xmlrpc-server-3.1.2.jar https://repo1.maven.org/maven2/org/apache/xmlrpc/xmlrpc-server/3.1.2/xmlrpc-server-3.1.2.jar
+
+# --- libraries used to build the web pages
+644ccedbe20373121fe860642481a6cad14b9a0d8f3163fbdf1599a3d66ea9f9 web/advanced-gwt-2.0.9.jar https://repo1.maven.org/maven2/net/sf/advanced-gwt/advanced-gwt/2.0.9/advanced-gwt-2.0.9.jar
+d664fbfc03d2e5ce9cab2a44fb01f1d0bf9dfebeccc1a473b1f9ea31f79f6f99 web/guava-18.0.jar https://repo1.maven.org/maven2/com/google/guava/guava/18.0/guava-18.0.jar
+7afb00ed86153367b4c22798890073b7be75180fd3717e15db7d937cc7886313 web/guava-gwt-18.0.jar https://repo1.maven.org/maven2/com/google/guava/guava-gwt/18.0/guava-gwt-18.0.jar
+892f15a6730fbb113d2fd8644c956d5b94ea830d932187a2e3bcd1be47682b4a web/gwt-dev-2.6.1.jar https://repo1.maven.org/maven2/com/google/gwt/gwt-dev/2.6.1/gwt-dev-2.6.1.jar
+93d200c0499411ca2998bb1ec132da48988a9f6e0ec778ca0eee48235595ce81 web/gwt-dnd-3.1.2.jar https://repo1.maven.org/maven2/com/allen-sauer/gwt/dnd/gwt-dnd/3.1.2/gwt-dnd-3.1.2.jar
+dc8949f9be82d069ae87b680160f7e95d82f64275f2664c1f2a71d0b81d90bd8 web/gwt-user-2.6.1.jar https://repo1.maven.org/maven2/com/google/gwt/gwt-user/2.6.1/gwt-user-2.6.1.jar
+
+# --- libraries used to build the Flash client
+76842b7c105b8c13590f15747f8535c2bdb75c5c870d6c8452618384293c94b5 flash/aspirin-1.10.swc https://repo1.maven.org/maven2/com/threerings/aspirin/1.10/aspirin-1.10.swc
+df5376619a8e20b196c76500c27cc536b9a044c54fe40fc078ad2041db6d03b2 flash/funkinjection-0.2.swc https://raw.githubusercontent.com/threerings/maven-repo/4b982df6cde2e723deb6ee245cc29f54db52cd9f/repository/flashx/funkinjection/0.2/funkinjection-0.2.swc
+75b9eaa1b05fae23bd692ca831de051ea6794960e508880d66cdf36deb2fa092 flash/as3corelib-0.93.swc https://raw.githubusercontent.com/threerings/maven-repo/4b982df6cde2e723deb6ee245cc29f54db52cd9f/repository/com/adobe/as3corelib/0.93/as3corelib-0.93.swc
+54a6aaaac4ddacc27b9fea976ea94774bc872eb8786896e2de0e233595b8ddbd flash/signals-0.8.1-varargs.swc https://raw.githubusercontent.com/threerings/maven-repo/4b982df6cde2e723deb6ee245cc29f54db52cd9f/repository/org/osflash/signals/0.8.1-varargs/signals-0.8.1-varargs.swc
+
+# --- tools; java has to be first, because it unpacks the others
+27eda854481d20806d918b30cdd417c6bed4fd15882e24f3595dc8ae7fb5d095 tools/java.tar.gz https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u514-b01/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz
+fe2cc488d6a5d7bea3847a2776556a31b9eced5fec0e325705939fc998f0ec58 tools/flex.zip https://fpdownload.adobe.com/pub/flex/sdk/flex_sdk_3.6a.zip
+f50ddff3308a65e2423ecfd94aefc200d7fe7e2a24d45c6aadb0a6cfbe9284c4 tools/postgres.jar https://repo1.maven.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-amd64/12.22.0/embedded-postgres-binaries-linux-amd64-12.22.0.jar
+33e36db218a69723bf9263ccaddcabf2a8cf59d4634e28fa89a60d6969357363 tools/ruffle.tar.gz https://registry.npmjs.org/@ruffle-rs/ruffle/-/ruffle-0.8.0.tgz

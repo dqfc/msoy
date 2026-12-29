@@ -24,6 +24,8 @@ import com.google.inject.Singleton;
 
 import org.mortbay.io.Connection;
 import org.mortbay.io.nio.SelectChannelEndPoint;
+import org.mortbay.jetty.Handler;
+import org.mortbay.jetty.MimeTypes;
 import org.mortbay.jetty.Connector;
 import org.mortbay.jetty.HttpConnection;
 import org.mortbay.jetty.HttpException;
@@ -100,7 +102,8 @@ import com.threerings.msoy.stuff.gwt.StuffService;
 import com.threerings.msoy.stuff.server.StuffServlet;
 import com.threerings.msoy.survey.gwt.SurveyService;
 import com.threerings.msoy.survey.server.SurveyServlet;
-import com.threerings.msoy.underwire.server.MsoyUnderwireServlet;
+import com.threerings.msoy.underwire.gwt.SupportService;
+import com.threerings.msoy.underwire.server.SupportServlet;
 import com.threerings.msoy.web.gwt.CssUtil;
 import com.threerings.msoy.web.gwt.WebCreds;
 import com.threerings.msoy.web.gwt.WebMemberService;
@@ -168,6 +171,12 @@ public class MsoyHttpServer extends JettyPulseHttpServer
         // wire up serving of static content
         context.setWelcomeFiles(new String[] { "index.html" });
         context.setResourceBase(new File(ServerConfig.serverRoot, "pages").getPath());
+        context.addFilter(MediaHeaderFilter.class, "/media/*", Handler.REQUEST);
+
+        // browsers can start Ruffle sooner if they're told what it is
+        MimeTypes mimeTypes = new MimeTypes();
+        mimeTypes.addMimeMapping("wasm", "application/wasm");
+        context.setMimeTypes(mimeTypes);
 
         // deliver a static error page regardless of cause; errors are already logged
         context.setErrorHandler(new ErrorHandler() {
@@ -336,7 +345,7 @@ public class MsoyHttpServer extends JettyPulseHttpServer
         .put("/remixuploadsvc", UploadRemixMediaServlet.class)
         .put("/scenethumbsvc", SceneThumbnailUploadServlet.class)
         .put("/snapshotsvc", SnapshotItemUploadServlet.class)
-        .put("/undersvc", MsoyUnderwireServlet.class)
+        .put(SupportService.ENTRY_POINT, SupportServlet.class)
         .put("/uploadsvc", ItemMediaUploadServlet.class)
         .put("/stubdlsvc", StubDownloadServlet.class)
         .put("/loadersvc", LoaderServlet.class)

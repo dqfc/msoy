@@ -4,7 +4,11 @@
 package com.threerings.msoy.server;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.Properties;
 import java.util.Set;
 
 import com.google.common.base.Predicate;
@@ -87,6 +91,8 @@ import com.threerings.msoy.room.server.PetManager;
 import com.threerings.msoy.room.server.SceneLogic;
 import com.threerings.msoy.server.MsoyClientManager;
 import com.threerings.msoy.server.persist.BatchInvoker;
+import com.threerings.msoy.server.persist.MemberRecord;
+import com.threerings.msoy.server.persist.MemberRepository;
 import com.threerings.msoy.spam.server.SpamLogic;
 import com.threerings.msoy.web.server.MsoyHttpServer;
 import com.threerings.msoy.world.server.WorldManager;
@@ -152,16 +158,6 @@ public class MsoyServer extends MsoyBaseServer
      */
     public static void main (final String[] args)
     {
-        // don't let people not test
-        if (-1 != DeploymentConfig.mediaURL.indexOf(DeploymentConfig.serverURL)) {
-            System.err.println("Sorry, to properly test whirled your mediaURL needs to be " +
-                "a different server than your serverURL. Luckily, the easy trick is to " +
-                "change the mediaURL to be your IP address. These values can be editied in " +
-                "etc/msoy-server.properties. You may need a static IP for your workstation.");
-            System.exit(-1);
-            return;
-        }
-
         // configure the invoker with the correct warning threshold
         Invoker.setDefaultLongThreshold(ServerConfig.longInvokerUnit);
 
@@ -180,6 +176,9 @@ public class MsoyServer extends MsoyBaseServer
                 if (_policyServer != null) {
                     _policyServer.unbindAll();
                 }
+                if (_webSocketBridge != null) {
+                    _webSocketBridge.shutdown();
+                }
                 try {
                     _messageConn.close();
                 } catch (IOException ioe) {
@@ -197,6 +196,9 @@ public class MsoyServer extends MsoyBaseServer
                 return MsoyClientResolver.class;
             }
         });
+
+        // make sure the first account belongs to whoever runs this server
+        createRootAccount();
 
         // initialize our HTTP server
         _httpServer.init(new File(ServerConfig.serverRoot, "log"));
@@ -235,6 +237,19 @@ public class MsoyServer extends MsoyBaseServer
         if (DeploymentConfig.devDeployment && ServerConfig.socketPolicyPort > 1024 &&
                 ServerConfig.nodeName.equals("msoy1")) {
             _policyServer = MsoyPolicyServer.init();
+        }
+
+        // browsers can't open plain sockets, so let them reach us via WebSockets
+        if (ServerConfig.webSocketPort > 0) {
+            _webSocketBridge = new WebSocketBridge(
+                ServerConfig.webSocketPort, getListenPorts()[0]);
+            try {
+                _webSocketBridge.start();
+            } catch (IOException ioe) {
+                // another node on this machine may have the port; plain sockets still work
+                log.warning("Unable to start WebSocket bridge", "port", ServerConfig.webSocketPort,
+                            "error", ioe);
+            }
         }
 
         // start up an interval that checks to see if our code has changed and auto-restarts the
@@ -302,6 +317,37 @@ public class MsoyServer extends MsoyBaseServer
         }
     }
 
+    /**
+     * Creates the first account using the details that our setup script left for us, if any.
+     */
+    protected void createRootAccount ()
+        throws Exception
+    {
+        File file = new File(ServerConfig.serverRoot, "run/first-admin.properties");
+        if (!file.exists()) {
+            if (_memberRepo.loadMember(1) == null) {
+                log.warning("There are no accounts yet. The first one to be created, even by a " +
+                            "guest, will have full control of this server.");
+            }
+            return;
+        }
+
+        Properties props = new Properties();
+        InputStream in = new FileInputStream(file);
+        try {
+            props.load(new InputStreamReader(in, "UTF-8"));
+        } finally {
+            in.close();
+        }
+        // if this fails, we don't start; it would be bad to give someone else this account
+        MemberRecord mrec = _accountLogic.createRootAccount(
+            props.getProperty("email"), props.getProperty("password"), props.getProperty("name"));
+        log.info((mrec == null) ? "Already have a root account." : "Created root account.");
+        if (!file.delete()) {
+            log.warning("Please delete this file, it contains a password", "file", file);
+        }
+    }
+
     @Override // from MsoyBaseServer
     protected String getIdent ()
     {
@@ -364,6 +410,9 @@ public class MsoyServer extends MsoyBaseServer
     /** A policy server used on dev deployments. */
     protected IoAcceptor _policyServer;
 
+    /** Lets browsers talk to us. Null if disabled. */
+    protected WebSocketBridge _webSocketBridge;
+
     /** On dev deployments, we keep track of the ports on other nodes (hosted on the same machine
      * that need to be accepted by the policy server. */
     protected Set<Integer> _otherNodePorts;
@@ -392,6 +441,8 @@ public class MsoyServer extends MsoyBaseServer
 
     /** Our runtime member manager. */
     @Inject protected MemberManager _memberMan;
+    @Inject protected MemberRepository _memberRepo;
+    @Inject protected AccountLogic _accountLogic;
 
     /** Connection to the AMQP messaging server. */
     @Inject protected MessageConnection _messageConn;

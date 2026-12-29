@@ -50,8 +50,6 @@ import com.threerings.orth.notify.data.GenericNotification;
 import com.threerings.orth.notify.data.Notification;
 
 import com.threerings.cron.server.CronLogic;
-import com.threerings.underwire.server.persist.EventRecord;
-import com.threerings.underwire.web.data.Event;
 
 import com.threerings.msoy.admin.server.MsoyAdminManager;
 import com.threerings.msoy.badge.server.BadgeManager;
@@ -76,7 +74,9 @@ import com.threerings.msoy.room.data.MemberInfo;
 import com.threerings.msoy.server.persist.BatchInvoker;
 import com.threerings.msoy.server.persist.MemberRepository;
 import com.threerings.msoy.server.util.ServiceUnit;
+import com.threerings.msoy.underwire.gwt.SupportEvent;
 import com.threerings.msoy.underwire.server.SupportLogic;
+import com.threerings.msoy.underwire.server.persist.SupportEventRecord;
 
 import static com.threerings.msoy.Log.log;
 
@@ -486,10 +486,10 @@ public class MemberManager
     {
         MemberName complainerName = (MemberName)complainer.getVisibleName();
 
-        final EventRecord event = new EventRecord();
+        final SupportEventRecord event = new SupportEventRecord();
         event.source = Integer.toString(complainerName.getId());
         event.sourceHandle = complainerName.toString();
-        event.status = Event.OPEN;
+        event.status = SupportEvent.OPEN;
         event.subject = complaint;
 
         // format and provide the complainer's chat history

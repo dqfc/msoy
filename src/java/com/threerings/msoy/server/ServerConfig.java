@@ -113,6 +113,12 @@ public class ServerConfig
     /** The port on which we listen to socket policy requests. */
     public static int socketPolicyPort;
 
+    /** The port on which browsers reach the world server via WebSockets, or 0 to disable that. */
+    public static int webSocketPort;
+
+    /** Whether everyone may upload Flash movies, or only support staff. */
+    public static boolean openFlashUploads;
+
     /** The ReCaptcha public key. */
     public static String recaptchaPublicKey;
 
@@ -285,6 +291,8 @@ public class ServerConfig
         httpPort = config.getValue("http_port", 8080);
         gameServerPort = config.getValue("game_server_port", 47625);
         socketPolicyPort = config.getValue("socket_policy_port", 47623);
+        webSocketPort = config.getValue("web_socket_port", 47680);
+        openFlashUploads = config.getValue("open_flash_uploads", false);
 
         String hostname = System.getProperty("hostname");
         // we tell other local machines to connect to us using our back channel hostname

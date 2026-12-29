@@ -3,91 +3,76 @@
 
 package client.support;
 
-import java.util.List;
+import com.google.gwt.core.client.GWT;
+import com.google.gwt.user.client.ui.Button;
+import com.google.gwt.user.client.ui.TextArea;
+import com.google.gwt.user.client.ui.TextBox;
 
-import com.google.common.collect.Lists;
-import com.google.gwt.event.dom.client.ClickEvent;
-import com.google.gwt.event.dom.client.ClickHandler;
-import com.google.gwt.user.client.ui.FlowPanel;
-import com.google.gwt.user.client.ui.Label;
-import com.google.gwt.user.client.ui.Widget;
+import com.threerings.gwt.ui.SmartTable;
 
-import com.threerings.underwire.gwt.client.MyPetitionsPanel;
-import com.threerings.underwire.gwt.client.NewPetitionPopup;
-import com.threerings.underwire.gwt.client.WebContext;
+import com.threerings.msoy.underwire.gwt.SupportService;
+import com.threerings.msoy.underwire.gwt.SupportServiceAsync;
+
+import client.ui.MsoyUI;
+import client.util.ClickCallback;
 
 /**
- * Contact form that allows logged in users to send/manage petitions, and non-logged in guests to
- * send in a petition.
+ * Lets anyone, logged in or not, send a message to the support staff.
  */
-public class ContactPanel extends FlowPanel
-    implements WebContext.Page
+public class ContactPanel extends SmartTable
 {
-    public ContactPanel (WebContext ctx)
+    public ContactPanel ()
     {
-        setStyleName("contactPanel");
+        super("contactPanel", 0, 10);
 
-        _ctx = ctx;
-        _ctx.page = this;
+        int row = 0;
+        setText(row++, 0, CSupport.msgs.contactHelp(), 2);
 
-        add(_contents = new FlowPanel());
-        if (_ctx.ainfo == null) {
-            showMessagePanel();
-        } else {
-            showPetitionPanel();
+        // we already know how to reach people who are logged in
+        final TextBox email = CSupport.isGuest() ? MsoyUI.createTextBox("", 128, 40) : null;
+        if (email != null) {
+            setText(row, 0, CSupport.msgs.contactEmail());
+            setWidget(row++, 1, email);
         }
+
+        final TextBox subject =
+            MsoyUI.createTextBox("", SupportService.MAX_SUBJECT_LENGTH, 40);
+        setText(row, 0, CSupport.msgs.contactSubject());
+        setWidget(row++, 1, subject);
+
+        final TextArea message = MsoyUI.createTextArea("", 60, 12);
+        setText(row, 0, CSupport.msgs.contactMessage());
+        setWidget(row++, 1, message);
+
+        Button send = new Button(CSupport.msgs.contactSend());
+        setWidget(row++, 1, send);
+        new ClickCallback<Void>(send) {
+            @Override protected boolean callService () {
+                String address = (email == null) ? null : email.getText().trim();
+                if (address != null && !address.matches(MsoyUI.EMAIL_REGEX)) {
+                    MsoyUI.errorNear(CSupport.msgs.errMissingEmail(), email);
+                    return false;
+                }
+                if (subject.getText().trim().length() == 0) {
+                    MsoyUI.errorNear(CSupport.msgs.errMissingSubject(), subject);
+                    return false;
+                }
+                if (message.getText().trim().length() == 0) {
+                    MsoyUI.errorNear(CSupport.msgs.errMissingMessage(), message);
+                    return false;
+                }
+                _supportsvc.fileRequest(
+                    address, subject.getText().trim(), message.getText().trim(), this);
+                return true;
+            }
+            @Override protected boolean gotResult (Void result) {
+                subject.setText("");
+                message.setText("");
+                MsoyUI.info(CSupport.msgs.contactSent());
+                return true;
+            }
+        };
     }
 
-    // from interface WebContext.Page
-    public void pushContents (Widget widget)
-    {
-        _cstack.add(getWidget(getWidgetCount()-1));
-        setContents(widget);
-    }
-
-    // from interface WebContext.Page
-    public void popContents ()
-    {
-        if (_cstack.size() > 0) {
-            setContents(_cstack.remove(_cstack.size()-1));
-        } else {
-            setContents(_contents);
-        }
-    }
-
-    protected void showPetitionPanel ()
-    {
-        _contents.add(_petitions = new MyPetitionsPanel(_ctx));
-        _contents.add(new NewPetitionBox(_ctx, _petitions));
-        /*
-        _submitNew = new Label(_ctx.cmsgs.submitNewPetition());
-        _submitNew.setStyleName("uLinkLabel");
-        _submitNew.addClickHandler(_popper);
-        _contents.add(_submitNew);
-        */
-    }
-
-    protected void showMessagePanel ()
-    {
-        _contents.add(new NewPetitionBox(_ctx, null));
-    }
-
-    protected void setContents (Widget contents)
-    {
-        remove(getWidgetCount()-1);
-        add(contents);
-    }
-
-    protected ClickHandler _popper = new ClickHandler() {
-        public void onClick (ClickEvent event) {
-            _ctx.page.pushContents(new NewPetitionPopup(_ctx, _petitions));
-        }
-    };
-
-    protected WebContext _ctx;
-    protected FlowPanel _contents;
-    protected Label _submitNew;
-    protected MyPetitionsPanel _petitions;
-
-    protected List<Widget> _cstack = Lists.newArrayList();
+    protected static final SupportServiceAsync _supportsvc = GWT.create(SupportService.class);
 }

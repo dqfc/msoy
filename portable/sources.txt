@@ -1,0 +1,9 @@
+# Source code that setup.sh downloads and builds: name, commit, address. These are the original
+# projects of Three Rings and friends. Some carry no licence that allows passing them on, which is
+# why they are downloaded from their authors rather than included here.
+narya 3d1fe821e82bb3469123941d8cf4d969378002e7 https://codeload.github.com/threerings/narya/tar.gz
+nenya 6adac94c77a89f01419fd6748a1d7f4a3bb63064 https://codeload.github.com/threerings/nenya/tar.gz
+vilya 7bbedf1aa04a8e3d87eaac6780fb9397a3a8b02f https://codeload.github.com/threerings/vilya/tar.gz
+orth 25d560c713010ae64b04a36806386e3b79b0d016 https://codeload.github.com/threerings/orth/tar.gz
+ooo-messaging 53a2d2c5649ba6a21e0f6700317c367b60b98def https://codeload.github.com/threerings/ooo-messaging/tar.gz
+whirled-sdk 418d4ec31cf5789a5ad57444d300d62243093315 https://codeload.github.com/greyhavens/whirled-sdk/tar.gz

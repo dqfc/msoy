@@ -39,7 +39,6 @@ import com.threerings.util.MessageBundle;
 import com.threerings.presents.annotation.BlockingThread;
 import com.threerings.presents.dobj.RootDObjectManager;
 
-import com.threerings.underwire.web.data.Event;
 import com.threerings.web.gwt.ServiceException;
 
 import com.threerings.msoy.data.all.GroupName;
@@ -106,6 +105,7 @@ import com.threerings.msoy.server.ServerMessages;
 import com.threerings.msoy.server.persist.BatchInvoker;
 import com.threerings.msoy.server.persist.MemberRecord;
 import com.threerings.msoy.server.persist.MemberRepository;
+import com.threerings.msoy.underwire.gwt.SupportEvent;
 import com.threerings.msoy.underwire.server.SupportLogic;
 import com.threerings.msoy.web.gwt.ServiceCodes;
 
@@ -476,7 +476,7 @@ public class ItemLogic
             // add a support note on the remover - it's not necessarily wrong, just good to know
             if (note != null) {
                 String truncMsg = "\n\nTruncated %d characters";
-                int maxLen = Event.CHAT_HISTORY_LENGTH - String.format(truncMsg, 9999999).length();
+                int maxLen = SupportEvent.MAX_BODY_LENGTH - String.format(truncMsg, 9999999).length();
                 if (note.length() > maxLen) {
                     truncMsg = String.format(truncMsg, note.length() - maxLen);
                     note.setLength(maxLen);

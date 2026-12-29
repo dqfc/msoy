@@ -28,6 +28,7 @@ public class UploadRemixMediaServlet extends AbstractUploadServlet
 
         String hash = uploadFile.getHash();
         checkBlacklist(hash);
+        validateMediaType(ctx, uploadFile.getMimeType());
 
         MediaInfo info = new MediaInfo(hash, uploadFile.getMimeType());
 

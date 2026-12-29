@@ -92,6 +92,32 @@ public class AccountLogic
     }
 
     /**
+     * Creates the account of the person who runs this server, if no accounts exist yet. The first
+     * account has every privilege (see {@link MemberRecord#isRoot}) and guests get accounts too, so
+     * this must happen before we let anyone in.
+     *
+     * @return the new account, or null if there already are accounts.
+     */
+    public MemberRecord createRootAccount (String email, String password, String displayName)
+        throws ServiceException
+    {
+        if (_memberRepo.loadMember(1) != null) {
+            return null;
+        }
+        email = email.toLowerCase();
+        // the password is hashed once in the browser before it is ever sent to us
+        AccountData data = new AccountData(false, email, StringUtil.md5hex(password), displayName,
+            new VisitorInfo(), 0, AffiliateCookie.fromCreds(0));
+        MemberRecord mrec = createAccount(data);
+        // whoever installed the server doesn't need to prove that they own their address
+        mrec.setFlag(MemberRecord.Flag.VALIDATED, true);
+        // if an earlier attempt failed half way, this isn't account number one, so say it explicitly
+        mrec.setFlag(MemberRecord.Flag.MAINTAINER, true);
+        _memberRepo.storeFlags(mrec);
+        return mrec;
+    }
+
+    /**
      * Registers a previously created permaguest account.
      */
     public MemberRecord savePermaguestAccount (

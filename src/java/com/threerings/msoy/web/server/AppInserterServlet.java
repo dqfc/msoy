@@ -28,8 +28,6 @@ import com.threerings.msoy.facebook.server.persist.FacebookInfoRecord;
 import com.threerings.msoy.facebook.server.persist.FacebookRepository;
 import com.threerings.msoy.web.gwt.ArgNames;
 
-import static com.threerings.msoy.Log.log;
-
 /**
  * Uses velocity to insert application parameters into specific files mapped by the http server.
  * This class does exactly what was needed for facebook.js, but could be extended to do more if and
@@ -49,8 +47,8 @@ public class AppInserterServlet extends DefaultServlet
         FacebookInfoRecord fbInfo = _facebookRepository.loadAppFacebookInfo(appId);
 
         if (fbInfo == null || StringUtil.isBlank(fbInfo.apiKey)) {
-            log.warning("Missing app or api key", "app", appIdStr);
-            rsp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            // this server isn't connected to Facebook, which is fine; every page asks for this script
+            rsp.setContentType("text/javascript");
             return;
         }
 

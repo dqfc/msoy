@@ -1,0 +1,23 @@
+# Settings for this Whirled server. Restart it after making changes: ./stop.sh, then ./start.sh
+# If you change the address or a port, run ./setup.sh again, because those are built in.
+
+# The name or IP address that people type to get here. If you put a web server that does HTTPS in
+# front of Whirled, use the whole address: ADDRESS="https://whirled.example.com"
+ADDRESS="@ADDRESS@"
+
+# These ports must be reachable from outside. With a web server in front, they don't need to be,
+# but it has to pass /world-socket on to the WEB_SOCKET_PORT.
+HTTP_PORT=8080
+WEB_SOCKET_PORT=47680
+
+# How much memory the server may use.
+MEMORY=512M
+
+# Who may upload Flash movies: only support staff and admins (false), or everybody (true). Movies
+# are programs that run in the browser of anyone who sees them, and can act as that person here. So
+# only turn this on if you trust everyone who has an account. Pictures and music are always fine.
+OPEN_FLASH_UPLOADS=false
+
+# The mail server used for things like forgotten passwords, and the address that mail comes from.
+MAIL_SERVER=localhost
+#MAIL_FROM="My Whirled <whirled@example.com>"

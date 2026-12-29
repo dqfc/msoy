@@ -1,0 +1,73 @@
+//
+// Runs Whirled's Flash client in the browser using Ruffle (https://ruffle.rs), and decides what
+// Flash movies are allowed to ask of the page. Must be loaded before ruffle.js.
+
+var WhirledFlash = (function () {
+    // The functions that our own movies call. Movies can only name one of these; they can never
+    // supply script of their own. That matters because avatars, furniture and toys are movies made
+    // by other people. Stock Ruffle evaluates whatever text it is given, so our setup script
+    // changes it to come here instead (see portable/patch-ruffle.sh).
+    var ALLOWED = {};
+    ["buyItem", "cancelRemix", "clearClient", "closeImageEditor", "displayPage", "getClientMode",
+     "getFacebookId", "getFacebookSession", "getVisitorId", "gotYoutubeId", "gwtMediaPlayback",
+     "hasCustomConfig", "helloWhirled", "pickPhoto", "rebootFlashClient", "refreshDisplayName",
+     "setHash", "setPermaguestInfo", "setWindowTitle", "takeSnapshot", "trackEvent",
+     "triggerFlashEvent", "updateAvatarScale", "updateDecor", "updateDecorInit"
+    ].forEach(function (name) { ALLOWED[name] = true; });
+
+    /** Returns the supplied URL if it is safe to visit, or a blank page if it is not. */
+    function safeURL (url) {
+        try {
+            var protocol = new URL(url, document.baseURI).protocol;
+            if (protocol === "http:" || protocol === "https:" || protocol === "mailto:") {
+                return url;
+            }
+        } catch (e) {
+            // it's not a URL at all
+        }
+        console.warn("Blocked a Flash movie from opening an unsafe link.");
+        return "about:blank";
+    }
+
+    /** Handles ExternalInterface.call(). */
+    function call (name, args) {
+        name = String(name);
+        if (name === "window.location.href.toString") {
+            return window.location.href;
+        } else if (name === "console.debug") {
+            console.debug(String(args[0]));
+            return null;
+        } else if (name === "window.open") {
+            window.open(safeURL(args[0]), "_blank", "noopener");
+            return null;
+        } else if (Object.prototype.hasOwnProperty.call(ALLOWED, name)) {
+            var func = window[name];
+            return (typeof func === "function") ? func.apply(window, args) : null;
+        }
+        console.warn("Blocked a Flash movie from calling: " + name.substring(0, 80));
+        return null;
+    }
+
+    return { call: call, safeURL: safeURL };
+})();
+
+window.RufflePlayer = window.RufflePlayer || {};
+window.RufflePlayer.config = {
+    // browsers have no plain sockets, so the world server is reached through a WebSocket; if you
+    // put a web server that does HTTPS in front of Whirled, have it send /world-socket to us
+    socketProxy: [{
+        host: "@SERVER_HOST@",
+        port: @SERVER_PORT@,
+        proxyUrl: (location.protocol === "https:") ?
+            ("wss://" + location.host + "/world-socket") :
+            ("ws://" + location.hostname + ":@WEB_SOCKET_PORT@/")
+    }],
+    allowScriptAccess: true,
+    autoplay: "on",
+    unmuteOverlay: "hidden",
+    splashScreen: false,
+    letterbox: "off",
+    warnOnUnsupportedContent: false,
+    contextMenu: "rightClickOnly",
+    logLevel: "error"
+};

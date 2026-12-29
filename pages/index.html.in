@@ -9,19 +9,10 @@
   <link rel="shortcut icon" href="/favicon.ico" type="image/vnd.microsoft.icon"/>
 
   <script type="text/javascript">
-      var _gaq = [];
-      _gaq.push(["_setAccount", "@GA_ACCOUNT@"]);
-      _gaq.push(["_trackPageview"]);
-
-      (function() {
-          var ga = document.createElement("script");
-          ga.type = "text/javascript";
-          ga.async = true;
-          ga.src = ("https:" == document.location.protocol ? "https://ssl" : "http://www") + ".google-analytics.com/ga.js";
-          var s = document.getElementsByTagName("script")[0];
-          s.parentNode.insertBefore(ga, s);
-      })();
+      var _gaq = []; // our pages note events here; nothing collects them
   </script>
+  <script type="text/javascript" src="/js/flash.js"></script>
+  <script type="text/javascript" src="/js/ruffle/ruffle.js"></script>
 </head>
 
 <body>
