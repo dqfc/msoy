@@ -58,6 +58,7 @@ that:
 | Start Whirled      | `./start.sh` |
 | Stop Whirled       | `./stop.sh`  |
 | Set it up again    | `./setup.sh` |
+| Get a new version  | `./update.sh` |
 
 `start.sh` tells you the address to open. Log on with the account you chose. **It's in charge of
 the whole server**, which is why setup makes it before anyone else can visit. You'll see an *Admin*
@@ -202,11 +203,12 @@ changes, edit `whirled.conf` and run `./setup.sh`.
 ### Update it
 
 ```
-./stop.sh
-git pull
-./setup.sh
-./start.sh
+./update.sh
 ```
+
+This gets the latest version, builds it and starts it, so Whirled is away for a few minutes. If the
+new version can't be built or doesn't start, you automatically get the old one back, with all your
+data. Updating is still a good moment to [make a backup](#back-it-up).
 
 ### Remove it
 

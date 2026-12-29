@@ -1,4 +1,4 @@
-# Shared by setup.sh, start.sh and stop.sh. Everything we create lives inside the Whirled folder:
+# Shared by setup.sh, start.sh, stop.sh and update.sh. Everything we create lives inside the Whirled folder:
 # nothing is installed on the system, and /tmp and your home folder are left alone.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"

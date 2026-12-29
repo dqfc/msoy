@@ -131,6 +131,7 @@ for page in "${pages[@]}"; do
 done
 
 step "Putting everything in place"
+rm -f "$RUN/built" # until this is done, there's nothing that works
 rm -rf "${ROOT:?}/pages/gwt" "${ROOT:?}/pages/clients" "${ROOT:?}/pages/js/ruffle"
 mkdir -p pages/gwt pages/clients
 rm -rf "${BUILD:?}/pages/WEB-INF"

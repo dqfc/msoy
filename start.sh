@@ -76,6 +76,7 @@ for _ in $(seq 90); do
     printf .
     if grep -q "Server listening on" "$LOGS/whirled.log" 2>/dev/null; then
         printf '\n\n'
+        rm -rf "$RUN/update" # the new version works, so update.sh won't need to go back
         say "Whirled is running at $SERVER_URL" "" "To stop it, run ./stop.sh"
         exit 0
     fi

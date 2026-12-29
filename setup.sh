@@ -129,6 +129,10 @@ while read -r sum name address; do
             download "$address" "$LIBS/$name" "$sum" ;;
     esac
 done < <(grep -E '^[0-9a-f]{64} ' "$ROOT/portable/downloads.txt")
+# the server uses every library in there, so remove the ones that an update replaced
+for library in "$LIBS"/*/*; do
+    grep -qF " ${library#"$LIBS"/} " "$ROOT/portable/downloads.txt" || rm -f "$library"
+done
 while read -r name commit address; do
     download "$address/$commit" "$RUN/downloads/sources/$name-$commit.tar.gz"
 done < <(grep -E '^[a-z-]+ [0-9a-f]{40} ' "$ROOT/portable/sources.txt")
