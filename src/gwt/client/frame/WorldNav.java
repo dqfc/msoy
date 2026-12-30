@@ -254,8 +254,8 @@ public class WorldNav
             display("myplaces=true");
 
         } else { // (action == "places" or anything else)
-            // just logon and go home for now
-            display("memberHome=" + CShell.getMemberId());
+            // this is where people arrive, so take them to where they can meet others
+            display("sceneId=" + LOBBY_SCENE_ID);
         }
     }
 
@@ -491,6 +491,9 @@ public class WorldNav
     protected String _flashArgs;
     protected Panel  _flashPanel;
     protected boolean _minimized;
+
+    /** The room that belongs to nobody, see SceneRecord.Stock.PUBLIC_ROOM. */
+    protected static final int LOBBY_SCENE_ID = 1;
 
     /** Whether or not the client is in chromeless mode. */
     protected boolean _chromeless;

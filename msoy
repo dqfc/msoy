@@ -36,6 +36,7 @@ Looks after your Whirled server.
   msoy update           Get the latest version, and go back if it doesn't work
   msoy password EMAIL   Give someone a new password
   msoy games            Show the games you can add, or add them: games add NAME
+  msoy items            The same for avatars, pets, furniture and more: items add NAME
 
   msoy backup [FILE]    Save all accounts, rooms, uploads and settings in one file
   msoy restore FILE     Put them back
@@ -328,11 +329,26 @@ change_password () { # email
     say "The password has been changed."
 }
 
-games () { # [add game...]
-    "$ROOT/portable/games.sh" "$@"
+show_rooms () { # says where the rooms from msoy items are, when that's useful
+    local file room
+    for file in "$ROOT"/portable/items/*.room; do
+        room="$(cat "$RUN/items/$(basename "$file" .room)" 2>/dev/null || true)"
+        case "$room" in
+            "") ;;
+            1) say "The lobby, where guests arrive: ${SERVER_URL}#world-s1" ;;
+            *) say "Somebody has decorated the lobby, so $(sed -n 's/^name = //p' "$file") is a room of its own:" \
+                "${SERVER_URL}#world-s$room" ;;
+        esac
+    done
+}
+
+add_ons () { # games|items page [add name...]
+    local kind="$1" page="$2"
+    shift 2
+    "$ROOT/portable/$kind.sh" "$@"
     [ "${1:-}" = add ] || return 0
     if ! whirled_running; then
-        say "" "The games will be there when Whirled starts."
+        say "" "The $kind will be there when Whirled starts."
         return 0
     fi
     if can_ask && ! ask_yes "To add them, Whirled needs a restart. Do that now?" y; then
@@ -340,10 +356,11 @@ games () { # [add game...]
         return 0
     fi
     restart > /dev/null
-    if [ -n "$(ls -A "$RUN/new-games" 2>/dev/null)" ]; then
-        die "Some games couldn't be added: $(ls "$RUN/new-games" | tr '\n' ' ')" "To see why, run: $MSOY logs"
+    if [ -n "$(ls -A "$RUN/new-$kind" 2>/dev/null)" ]; then
+        die "Some $kind couldn't be added: $(ls "$RUN/new-$kind" | tr '\n' ' ')" "To see why, run: $MSOY logs"
     fi
-    say "" "Done. You can find them at ${SERVER_URL}#games"
+    say "" "Done. You can find them at ${SERVER_URL}#$page"
+    case "$kind $* " in "items "*" lobby "*|"items "*" all "*) show_rooms ;; esac
 }
 
 autostart () { # [on|off]
@@ -440,7 +457,8 @@ main () {
         config) change_config ;;
         update) exec "$ROOT/portable/update.sh" ;;
         password) change_password "$@" ;;
-        games) games "$@" ;;
+        games) add_ons games games "$@" ;;
+        items) add_ons items shop "$@" ;;
         backup) exec "$ROOT/portable/backup.sh" "$@" ;;
         restore) exec "$ROOT/portable/restore.sh" "$@" ;;
         autostart) autostart "$@" ;;

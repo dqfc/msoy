@@ -270,6 +270,24 @@ public class MsoySceneRepository extends DepotRepository
     }
 
     /**
+     * Gives an existing scene the backdrop, entrance and furniture of the supplied model. This is
+     * only for when nobody can be in the scene, such as when the server starts.
+     */
+    public void furnishScene (SceneRecord scene, MsoySceneModel model)
+    {
+        updatePartial(SceneRecord.getKey(scene.sceneId),
+                      SceneRecord.DECOR_ID, model.decor.itemId,
+                      SceneRecord.ENTRANCE_X, model.entrance.x,
+                      SceneRecord.ENTRANCE_Y, model.entrance.y,
+                      SceneRecord.ENTRANCE_Z, model.entrance.z,
+                      // so that people who've been there before don't see what they remember
+                      SceneRecord.VERSION, scene.version + 1);
+        for (FurniData data : model.furnis) {
+            insert(new SceneFurniRecord(scene.sceneId, data));
+        }
+    }
+
+    /**
      * Saves the specified update to the database.
      */
     public void persistUpdate (SceneUpdate update)

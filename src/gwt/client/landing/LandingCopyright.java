@@ -26,7 +26,7 @@ public class LandingCopyright extends FlowPanel
         panel.add(MsoyUI.createHTML(_msgs.landingCopyright(""+year), "inline"));
         panel.add(MsoyUI.createHTML("&nbsp;|&nbsp;", "inline"));
         panel.add(MsoyUI.createExternalAnchor(
-                "http://wiki.whirled.com/Terms_of_Service", _msgs.landingTerms()));
+                "https://wiki.whirled.club/wiki/Terms_of_Service", _msgs.landingTerms()));
         panel.add(MsoyUI.createHTML("&nbsp;|&nbsp;", "inline"));
         panel.add(MsoyUI.createExternalAnchor(
                 "http://www.threerings.net/about/privacy.html", _msgs.landingPrivacy()));

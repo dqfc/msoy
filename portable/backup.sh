@@ -26,12 +26,12 @@ if whirled_running; then was_running=true; fi
 
 say "Making the backup"
 cd "$ROOT"
-games="" # which ones were added with msoy games
-if [ -d run/games ]; then games=run/games; fi
+added=() # which ones were added with msoy games and msoy items
+for folder in run/games run/items; do if [ -d $folder ]; then added+=($folder); fi; done
 # some media comes with Whirled itself, and shouldn't replace that of a newer version
 { git ls-files pages/media 2>/dev/null || true; echo pages/media/MediaStub.swf; } > "$TMPDIR/not-ours"
 tar czf "$file.part" --anchored --no-wildcards --exclude-from="$TMPDIR/not-ours" \
-    whirled.conf ${games:+"$games"} run/server-secret run/database-secret run/database pages/media ||
+    whirled.conf ${added[@]+"${added[@]}"} run/server-secret run/database-secret run/database pages/media ||
     die "The backup didn't work. Is there enough space on that disk?"
 mv "$file.part" "$file"
 say "" "The backup is in $file ($(du -h "$file" | cut -f1))." \

@@ -81,7 +81,7 @@ public class Address
      */
     public static function wiki (page :String) :Address
     {
-        return new Address(null, ["http:", "", "wiki.whirled.com", page]);
+        return new Address(null, ["https:", "", "wiki.whirled.club", "wiki", page]);
     }
 
     /**

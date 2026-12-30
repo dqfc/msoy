@@ -22,6 +22,7 @@ tar xzf "$file" -C "$new" --no-same-owner whirled.conf run/server-secret run/dat
         "" "$(tail -n 3 "$TMPDIR/restore.log")"
 # older backups don't have this
 tar xzf "$file" -C "$new" --no-same-owner run/games 2>/dev/null || true
+tar xzf "$file" -C "$new" --no-same-owner run/items 2>/dev/null || true
 [ -f "$new/run/database/PG_VERSION" ] || die "There's no database in this backup."
 
 if [ -d "$DB" ] || [ -f "$CONF" ]; then
@@ -41,7 +42,7 @@ if whirled_running; then was_running=true; fi
 trap '' INT TERM
 rm -rf "${aside:?}"
 mkdir -p "$aside/run" "$ROOT/pages/media"
-for item in whirled.conf run/server-secret run/database-secret run/database run/games \
+for item in whirled.conf run/server-secret run/database-secret run/database run/games run/items \
         run/first-admin.properties; do
     [ ! -e "$ROOT/$item" ] || mv "$ROOT/$item" "$aside/$item"
     [ ! -e "$new/$item" ] || mv "$new/$item" "$ROOT/$item"

@@ -74,7 +74,7 @@ public class SubNaviPanel extends FlowPanel
             break;
 
         case BILLING:
-            addExternalLink("http://wiki.whirled.com/Billing_FAQ", "Billing FAQ", true);
+            addExternalLink("https://wiki.whirled.club/wiki/Billing_FAQ", "Billing FAQ", true);
             if (CShell.isSupport()) {
                 addLink(null, "Billing Admin", Pages.BILLING, "admin");
             }

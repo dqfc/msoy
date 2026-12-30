@@ -82,6 +82,7 @@ import com.threerings.msoy.game.server.GameInstaller;
 import com.threerings.msoy.game.server.GameGameRegistry;
 import com.threerings.msoy.game.server.WorldGameRegistry;
 import com.threerings.msoy.game.server.persist.MsoyGameCookieRepository;
+import com.threerings.msoy.item.server.ItemInstaller;
 import com.threerings.msoy.item.server.ItemManager;
 import com.threerings.msoy.money.server.BlingPoolDistributor;
 import com.threerings.msoy.money.server.MoneyLogic;
@@ -220,6 +221,7 @@ public class MsoyServer extends MsoyBaseServer
         _memberMan.init();
         _friendMan.init();
         _itemMan.init();
+        _itemInstaller.installNewItems();
         _wgameReg.init();
         _partyReg.init();
         _moneyLogic.init(_cacheMgr);
@@ -474,6 +476,9 @@ public class MsoyServer extends MsoyBaseServer
 
     /** Adds games from the command line. */
     @Inject protected GameInstaller _gameInstaller;
+
+    /** Adds items from the command line. */
+    @Inject protected ItemInstaller _itemInstaller;
 
     /** Handles item-related services. */
     @Inject protected ItemManager _itemMan;

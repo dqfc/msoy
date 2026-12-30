@@ -1,0 +1,32 @@
+# A room with everything in it, for the lobby of your server, which is where guests arrive. If someone
+# has already decorated the lobby then this becomes a new room with the name below.
+# For each piece there's where it goes (0 to 1 from left to right, from the floor to the ceiling, and
+# from the front to the back), its size, and possibly a page that opens when people click it.
+name = The Red Bar
+backdrop = DECOR/bar-backdrop
+entrance = 0.55 0 0.2
+furni1 = FURNITURE/bar-door 0.209 0.00 1.00 0.95 #rooms Look at the other rooms
+furni2 = FURNITURE/umbrella-stand 0.258 0.00 0.95 1.00
+furni3 = FURNITURE/bar-mirror 0.409 0.10 1.00 1.20
+furni4 = FURNITURE/bottles 0.303 0.42 0.99 1.10
+furni5 = FURNITURE/more-bottles 0.515 0.42 0.99 1.10
+furni6 = FURNITURE/bar-counter 0.409 0.00 0.55 0.75
+furni7 = FURNITURE/bar-stool 0.335 0.00 0.35 0.75
+furni8 = FURNITURE/bar-stool 0.384 0.00 0.35 0.75
+furni9 = FURNITURE/bar-stool 0.432 0.00 0.35 0.75
+furni10 = FURNITURE/bar-stool 0.481 0.00 0.35 0.75
+furni11 = FURNITURE/bar-lamp 0.143 0.45 0.70 1.00
+furni12 = FURNITURE/bar-lamp 0.550 0.45 0.70 1.00
+furni13 = FURNITURE/green-couch 0.107 0.00 0.75 1.10
+furni14 = FURNITURE/seventies-lamp 0.055 0.00 0.80 1.00
+furni15 = FURNITURE/boomerang-table 0.120 0.00 0.40 0.90
+furni16 = FURNITURE/orange-chair 0.177 0.00 0.50 0.90
+furni17 = FURNITURE/pool-table 0.721 0.00 0.40 0.85
+furni18 = FURNITURE/pool-lights 0.721 0.45 0.45 0.70
+furni19 = FURNITURE/retro-tv 0.870 0.00 0.95 0.90
+furni20 = FURNITURE/shelf 0.663 0.00 1.00 1.00
+furni21 = FURNITURE/purple-chair 0.816 0.00 0.35 0.85
+furni22 = FURNITURE/small-table 0.852 0.00 0.40 1.00
+furni23 = FURNITURE/teal-chair 0.916 0.00 0.35 0.85
+furni24 = FURNITURE/tan-chair 0.957 0.00 0.60 0.90
+furni25 = FURNITURE/bar-door 0.608 0.00 1.00 0.95 #rooms Look at the other rooms

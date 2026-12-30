@@ -75,6 +75,7 @@ an *Admin* link at the top of the page.
 | `msoy update`         | [Gets the latest version](#update-it)                                 |
 | `msoy password EMAIL` | Gives someone a new password                                          |
 | `msoy games`          | Shows the [games](#games) you can add, and adds them                   |
+| `msoy items`          | The same for [avatars, furniture and the lobby](#things-for-the-shop) |
 | `msoy backup`         | [Saves everything in one file](#back-it-up)                           |
 | `msoy restore FILE`   | Puts it back                                                          |
 | `msoy autostart on`   | [Starts Whirled along with the computer](#start-it-with-the-computer) |
@@ -269,6 +270,27 @@ doesn't, so a nasty one could act as the person looking at it, for example by sp
 That's why **only admins and support staff can upload Flash movies**, unless you set
 `OPEN_FLASH_UPLOADS=true`. Do that only if you trust everyone who has an account. Pictures and music
 are always fine, and everyone can have Whirled turn a picture into a simple avatar or pet.
+
+### Things for the shop
+
+The shop on a new server is empty, and so is the lobby, the room where everybody arrives. Three Rings
+made plenty to fill them with:
+
+```
+msoy items                      shows what there is
+msoy items add goth-girl pug    adds an avatar and a pet
+msoy items add furniture        adds one kind: avatars, pets, toys, furniture or backdrops
+msoy items add lobby            turns the lobby into a bar, with a pool table
+msoy items add all              adds everything
+```
+
+This takes less than a minute. The items come from the same place as the [games](#games), so what it
+says there about the license is true here too. Everything belongs to the first admin account, so
+that's who can change the prices. They're the lowest that Whirled allows, from 10 to 200 coins, and
+new members start with 1000.
+
+If you've already decorated the lobby then it stays the way it is, and the bar becomes a room of its
+own.
 
 ### Games
 

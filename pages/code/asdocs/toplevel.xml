@@ -5373,17 +5373,17 @@
 <field name='x' fullname='com.whirled.avrg:AVRGameAvatar/x' type='Number' isStatic='false' isConst='false' >
 <description><![CDATA[ The x position of the avatar's registration point, measured in room coordinates.
      ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems ]]></see>
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems ]]></see>
 </field>
 <field name='y' fullname='com.whirled.avrg:AVRGameAvatar/y' type='Number' isStatic='false' isConst='false' >
 <description><![CDATA[ The y position of the avatar's registration point, measured in room coordinates.
      ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems ]]></see>
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems ]]></see>
 </field>
 <field name='z' fullname='com.whirled.avrg:AVRGameAvatar/z' type='Number' isStatic='false' isConst='false' >
 <description><![CDATA[ The z position of the avatar's registration point, measured in room coordinates.
      ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems ]]></see>
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems ]]></see>
 </field>
 <classRec name='AVRGameControlEvent' fullname='com.whirled.avrg:AVRGameControlEvent' sourcefile='/export/whirled/dist/tmp/pubas/com/whirled/avrg/AVRGameControlEvent.as' namespace='com.whirled.avrg' access='public' baseclass='flash.events:Event' isFinal='false' isDynamic='false' >
 <description><![CDATA[
@@ -5638,7 +5638,7 @@
   <p>AVR games can be significantly more complicated than lobbied games. Please consult the whirled
  wiki section on AVRGs as well as the AVRG discussion forum if you're having any problems.</p>
   ]]></description>
-<see><![CDATA[http://wiki.whirled.com/AVR_Games
+<see><![CDATA[https://wiki.whirled.club/wiki/AVR_Games
  ]]></see>
 <see><![CDATA[http://www.whirled.com/#whirleds-d_135
  ]]></see>
@@ -5723,7 +5723,7 @@
   <p>AVR games can be significantly more complicated than lobbied games. Please consult the whirled
  wiki section on AVRGs as well as the AVRG discussion forum if you're having any problems.</p>
   ]]></description>
-<see><![CDATA[http://wiki.whirled.com/AVR_Games
+<see><![CDATA[https://wiki.whirled.club/wiki/AVR_Games
  ]]></see>
 <see><![CDATA[http://www.whirled.com/#whirleds-d_135
  ]]></see>
@@ -5842,7 +5842,7 @@
 <description><![CDATA[
  Provides a means of accessing and controlling a previously spawned MOB.
  ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Mobs
+<see><![CDATA[https://wiki.whirled.club/wiki/Mobs
  ]]></see>
 <see><![CDATA[RoomSubControlServer#spawnMob()
  ]]></see>
@@ -6149,7 +6149,7 @@
      relative to the top-left corner of the room decor graphics. This removes all effects of
      stretching and scrolling so is absolute for all clients.</p>
           ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 </method>
 <method name='locationToRoom' fullname='com.whirled.avrg:LocalSubControl/locationToRoom' isStatic='false' isFinal='false' isOverride='false'  param_names='x;y;z' param_types='Number;Number;Number' param_defaults='undefined;undefined;undefined' result_type='flash.geom:Point'>
@@ -6163,7 +6163,7 @@
      relative to the top-left corner of the room decor graphics. This removes all effects of
      stretching and scrolling so is absolute for all clients.</p>
           ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 </method>
 <method name='paintableToLocationAtDepth' fullname='com.whirled.avrg:LocalSubControl/paintableToLocationAtDepth' isStatic='false' isFinal='false' isOverride='false'  param_names='p;depth' param_types='flash.geom:Point;Number' param_defaults='undefined;undefined' result_type='Array'>
@@ -6185,7 +6185,7 @@
 <return><![CDATA[an array containing [ x, y, z ] (with z value equal to depth), or null
        if no valid location was found.
           ]]></return>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 </method>
 <method name='paintableToLocationAtHeight' fullname='com.whirled.avrg:LocalSubControl/paintableToLocationAtHeight' isStatic='false' isFinal='false' isOverride='false'  param_names='p;height' param_types='flash.geom:Point;Number' param_defaults='undefined;undefined' result_type='Array'>
@@ -6207,7 +6207,7 @@
 <return><![CDATA[an array containing [ x, y, z ] (with y value equal to height) or null if
      no valid location was found.
           ]]></return>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 </method>
 <method name='paintableToRoom' fullname='com.whirled.avrg:LocalSubControl/paintableToRoom' isStatic='false' isFinal='false' isOverride='false'  param_names='p' param_types='flash.geom:Point' param_defaults='undefined' result_type='flash.geom:Point'>
@@ -6222,7 +6222,7 @@
      relative to the top-left corner of the room decor graphics. This removes all effects of
      stretching and scrolling so is absolute for all clients.</p>
           ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 </method>
 <method name='panelResized_v1' fullname='com.whirled.avrg:LocalSubControl/protected:panelResized_v1' isStatic='false' isFinal='false' isOverride='false'  result_type='void'>
@@ -6243,7 +6243,7 @@
      object of your game's interface and therefore useful for actually setting the x and y
      properties of your top-level user interface display object.</p>
           ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 </method>
 <method name='setHitPointTester' fullname='com.whirled.avrg:LocalSubControl/setHitPointTester' isStatic='false' isFinal='false' isOverride='false'  param_names='tester' param_types='Function' param_defaults='undefined' result_type='void'>
@@ -6277,7 +6277,7 @@
      ]]></see>
 <see><![CDATA[RoomSubControlClient#getMobSubControl()
      ]]></see>
-<see><![CDATA[http://wiki.whirled.com/Mobs
+<see><![CDATA[https://wiki.whirled.club/wiki/Mobs
      ]]></see>
 </method>
 <method name='setUserProps' fullname='com.whirled.avrg:LocalSubControl/protected:setUserProps' isStatic='false' isFinal='false' isOverride='true'  param_names='o' param_types='Object' param_defaults='undefined' result_type='void'>
@@ -6329,7 +6329,7 @@
  ]]></see>
 <see><![CDATA[RoomSubControlServer#getMobSubControl()
  ]]></see>
-<see><![CDATA[http://wiki.whirled.com/Mobs
+<see><![CDATA[https://wiki.whirled.club/wiki/Mobs
  ]]></see>
 </classRec>
 <method name='MobSubControlServer' fullname='com.whirled.avrg:MobSubControlServer/MobSubControlServer' isStatic='false' isFinal='false' isOverride='false'  param_names='parent;id' param_types='com.whirled:AbstractControl;String' param_defaults='undefined;undefined' result_type='*'>
@@ -6340,7 +6340,7 @@
 <description><![CDATA[
      Moves the mob to a new place in room coordinates.
      ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 <see><![CDATA[MobSubControlBase#event:mobAppearanceChanged
      ]]></see>
@@ -6349,7 +6349,7 @@
 <description><![CDATA[
  Provides clients with a means of accessing and controlling a previously spawned MOB.
  ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Mobs
+<see><![CDATA[https://wiki.whirled.club/wiki/Mobs
  ]]></see>
 <see><![CDATA[RoomSubControlServer#spawnMob()
  ]]></see>
@@ -6596,7 +6596,7 @@
   ]]></description>
 <eventType><![CDATA[com.whirled.avrg.AVRGameRoomEvent.MOB_CONTROL_AVAILABLE
  ]]></eventType>
-<see><![CDATA[http://wiki.whirled.com/Mobs
+<see><![CDATA[https://wiki.whirled.club/wiki/Mobs
  ]]></see>
 <see><![CDATA[RoomSubControlServer#spawnMob()
  ]]></see>
@@ -6713,7 +6713,7 @@
      Returns an array of <code>String</code>s corresponding to the ids of all the MOBs in this
      room.
      ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Mobs
+<see><![CDATA[https://wiki.whirled.club/wiki/Mobs
      ]]></see>
 </method>
 <method name='isPlayerHere' fullname='com.whirled.avrg:RoomSubControlBase/isPlayerHere' isStatic='false' isFinal='false' isOverride='false'  param_names='id' param_types='int' param_defaults='undefined' result_type='Boolean'>
@@ -6903,7 +6903,7 @@
      active rooms.</p>
           <p>Note that this is not guaranteed to succeed. The request may be denied.</p>
      ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 <see><![CDATA[AVRGamePlayerEvent#ENTERED_ROOM
      ]]></see>
@@ -6919,7 +6919,7 @@
 <description><![CDATA[
      Sets the location and orientation of this player's avatar in room coordinates.
      ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 </method>
 <method name='setAvatarMoveSpeed' fullname='com.whirled.avrg:PlayerSubControlBase/setAvatarMoveSpeed' isStatic='false' isFinal='false' isOverride='false'  param_names='pixelsPerSecond' param_types='Number' param_defaults='undefined' result_type='void'>
@@ -7070,7 +7070,7 @@
      ]]></see>
 <see><![CDATA[RoomSubControlBase#getSpawnedMobs()
      ]]></see>
-<see><![CDATA[http://wiki.whirled.com/Coordinate_systems
+<see><![CDATA[https://wiki.whirled.club/wiki/Coordinate_systems
      ]]></see>
 <see><![CDATA[RoomSubControlBase#event:mobControlAvailable
      ]]></see>
@@ -7155,7 +7155,7 @@
 <description><![CDATA[
      Accesses a previosly spawned MOB in this room.
      ]]></description>
-<see><![CDATA[http://wiki.whirled.com/Mobs
+<see><![CDATA[https://wiki.whirled.club/wiki/Mobs
      ]]></see>
 <see><![CDATA[RoomSubControlBase#event:mobControlAvailable
      ]]></see>

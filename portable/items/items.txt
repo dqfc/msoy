@@ -1,0 +1,80 @@
+# What 'msoy items' can add. One item on each line, with these things between the bars:
+#   what to call it on the command line
+#   kind: AVATAR, PET, TOY, FURNITURE or DECOR (which is a backdrop for a room)
+#   price in coins; these are the lowest that Whirled allows for something with one star
+#   name in the shop
+#   file in the archive; an .as file is source code, which we build first
+#   picture for the shop, if the item isn't a picture itself
+#   description
+#   for source code: the folder that the packages start in, if that's not where the file is, and
+#   then any other folders it needs
+goth-girl|AVATAR|100|Goth Girl|avatars/gothgirl/gothgirl03.swf|avatars/gothgirl/goththumb.jpg|She brought her own axe.|
+hipster|AVATAR|100|Hipster|avatars/hipster/hipster03.swf|avatars/hipster/hipsterth.jpg|Liked Whirled before it was cool.|
+jock|AVATAR|100|Jock|avatars/jock/jock_05.swf|avatars/jock/jock_th.jpg|Always up for a game.|
+hip-hop-girl|AVATAR|100|Hip Hop Girl|avatars/hiphop girl/girl_07.swf||Ready to dance.|
+jazz-chimp|AVATAR|100|Jazz Chimp|avatars/jazz chimp/monkey_14.swf||The coolest cat in the band is a chimp.|
+mariachi|AVATAR|100|Mariachi|avatars/mariachi/mariachi.swf|avatars/mariachi/mariachi_thumb.png|All skin and bones, minus the skin.|
+mad-scientist|AVATAR|100|Mad Scientist|avatars/Mad Scientist/madscientist_03.swf|avatars/Mad Scientist/thumb.jpg|It's alive!|
+giraffe|AVATAR|100|Giraffe|avatars/giraffe animation/giraffe_06.swf||Stands out in a crowd, with a bow tie.|
+white-bunny|AVATAR|100|White Bunny|avatars/bunnies/templatebunny_08.swf|avatars/bunnies/templatebitmap.png|As white as snow.|
+wave-bunny|AVATAR|100|Wave Bunny|avatars/bunnies/djamesbunny.swf|avatars/bunnies/djames.png|A bunny with a famous Japanese wave on it.|
+bat|PET|100|Bat|pets/bat/bat05.swf|pets/bat/batTH.jpg|Flies around your room.|
+pug|PET|100|Pug|pets/pug/src/Pug.as|pets/pug/rsrc/Pug.png|Gets hungry, tired and playful, all by itself.|pets/pug/src pets/pug pets/sally pets/urpet
+sally|PET|100|Sally|pets/sally/src/Sally.as||A girl who keeps herself busy in your room.|pets/sally/src pets/sally pets/urpet
+robot-vacuum|PET|100|Robot Vacuum|pets/roomba/Roomba.as|pets/roomba/roomba.png|Cleans your floor, or at least drives around on it.|
+fishbowl|TOY|200|Fishbowl|toys/Beta Bowl/fish+plant_beta.swf||A fish in a bowl, with a plant on top.|
+phoenix|TOY|200|Phoenix Egg|toys/Phoenix/Phoenix_Code_07.swf|toys/Phoenix/egg2.png|Something may hatch from it.|
+magic-8-ball|TOY|200|Magic 8 Ball|toys/8 ball/magic8ball_v4.swf|toys/8 ball/ballthumb.jpg|Ask it a question.|
+fifteen-puzzle|TOY|200|Fifteen Puzzle|toys/fifteenpuzzle/Fifteen.as|toys/fifteenpuzzle/icon.png|Slide the numbers into the right order.|
+drawing-board|TOY|200|Drawing Board|toys/graffiti/src/com/threerings/graffiti/Graffiti.as||Everybody in the room can draw on it: point at it, and click Draw!|toys/graffiti/src toys/graffiti
+bell|FURNITURE|10|Bell|furni/bell/Bell.as|furni/bell/Bell.png|Click it to ring it.|
+fire|FURNITURE|10|Fire|furni/fire/Fire.as||Goes well with the fireplace.|
+fireplace|FURNITURE|10|Fireplace|furni/starter room/fireplace.png||A blue fireplace, without the fire.|
+bar-counter|FURNITURE|10|Bar|furni/hipster bar/bar_front2.png||Every bar needs one.|
+bar-mirror|FURNITURE|10|Back Bar|furni/hipster bar/bar_back.png||Goes on the wall behind the bar.|
+bar-stool|FURNITURE|10|Bar Stool|furni/hipster bar/bar_stool.png||For sitting at the bar.|
+bar-lamp|FURNITURE|10|Hanging Lamp|furni/hipster bar/barcielinglight.png||Hangs from the ceiling.|
+bottles|FURNITURE|10|Bottles|furni/hipster bar/bottles_01.png||Two shelves of colorful bottles.|
+more-bottles|FURNITURE|10|More Bottles|furni/hipster bar/bottles_02.png||For when two shelves weren't enough.|
+bar-door|FURNITURE|10|Bar Door|furni/hipster bar/door.png||A dark door with a neon sign.|
+pool-table|FURNITURE|10|Pool Table|furni/hipster bar/pooltable.png||Rack 'em up.|
+pool-lights|FURNITURE|10|Pool Table Lights|furni/hipster bar/pool_table_light.png||Hang these above the pool table.|
+boomerang-table|FURNITURE|10|Boomerang Table|furni/hipster bar/boomerangtable.png||A coffee table straight from the fifties.|
+small-table|FURNITURE|10|Small Table|furni/hipster bar/smalltable.png||Room for one drink.|
+green-couch|FURNITURE|10|Green Couch|furni/hipster bar/greencouch.png||Seats three.|
+orange-chair|FURNITURE|10|Orange Chair|furni/hipster bar/orangechair.png||Low and comfortable.|
+purple-chair|FURNITURE|10|Purple Chair|furni/hipster bar/purplechair.png||For telling stories in.|
+tan-chair|FURNITURE|10|Tan Chair|furni/hipster bar/tanchair.png||A wing chair in warm colors.|
+teal-chair|FURNITURE|10|Teal Chair|furni/hipster bar/tealchair.png||Big enough to sink into.|
+seventies-lamp|FURNITURE|10|Seventies Lamp|furni/hipster bar/seventieslamp.png||Groovy.|
+shelf|FURNITURE|10|Shelf|furni/hipster bar/shelf.png||A dark wooden shelf.|
+umbrella-stand|FURNITURE|10|Umbrella Stand|furni/hipster bar/umbrella_holder.png||In case it rains.|
+stairs|FURNITURE|10|Stairs|furni/hipster bar/stairs.png||Three steps up.|
+retro-tv|FURNITURE|10|Retro TV|furni/frames/TV_01b.png||Fine wood, and one channel.|
+blue-tv|FURNITURE|10|Blue TV|furni/frames/TV_02b.png||Has its own antenna.|
+flat-tv|FURNITURE|10|Flat TV|furni/frames/hdtv.png||For the big game.|
+media-cabinet|FURNITURE|10|Media Cabinet|furni/frames/hometheaterstuff.png||Put your TV on it.|
+speaker|FURNITURE|10|Speaker|furni/frames/ht_speaker01.png||Get two of them, for stereo.|
+black-frame|FURNITURE|10|Black Frame|furni/frames/frame_blackedge.png||Hang one of your pictures behind it.|
+wooden-frame|FURNITURE|10|Wooden Frame|furni/frames/frame_blocky.png||Hang one of your pictures behind it.|
+fancy-frame|FURNITURE|10|Fancy Frame|furni/frames/frame_fancy.png||Hang one of your pictures behind it.|
+antique-frame|FURNITURE|10|Antique Frame|furni/frames/frame_gold.png||Hang one of your pictures behind it.|
+old-frame|FURNITURE|10|Old Green Frame|furni/frames/frame_old.png||Hang one of your pictures behind it.|
+gold-frame|FURNITURE|10|Gold Frame|furni/frames/framegold2.png||Hang one of your pictures behind it.|
+museum-frame|FURNITURE|10|Museum Frame|furni/starter room/picframe.png||Hang one of your pictures behind it.|
+balloons|FURNITURE|10|Balloons|furni/gifts/balloons_04.swf|furni/gifts/balloonsth.jpg|It's somebody's birthday.|
+wine|FURNITURE|10|Glass of Wine|furni/gifts/wineglass01.swf|furni/gifts/redwineth.jpg|Cheers!|
+beer|FURNITURE|10|Mug of Beer|furni/gifts/beer01.png||Cheers!|
+soda|FURNITURE|10|Soda|furni/gifts/soda.png||With a straw.|
+pizza|FURNITURE|10|Slice of Pizza|furni/gifts/pizza.png||Pepperoni.|
+hamburger|FURNITURE|10|Hamburger|furni/gifts/hamburger.png||With everything.|
+strawberry|FURNITURE|10|Strawberry|furni/gifts/strawberry.png||As big as you like.|
+angel-statue|FURNITURE|10|Angel Statue|furni/goth/angel_statue.png||Watches over a graveyard.|
+mausoleum|FURNITURE|10|Mausoleum|furni/goth/mausoleum.png||Nobody has been in there for years.|
+skull-gate|FURNITURE|10|Skull Gate|furni/goth/skullgate.png||The way into a graveyard.|
+gravestone-1|FURNITURE|10|Carved Gravestone|furni/goth/headstone_01.png||Has a skull on top.|
+gravestone-2|FURNITURE|10|Broken Gravestone|furni/goth/headstone_02.png||Rest in pieces.|
+gravestone-3|FURNITURE|10|Stone Cross|furni/goth/headstone_03.png||For a graveyard.|
+gravestone-4|FURNITURE|10|Crooked Gravestone|furni/goth/headstone_04.png||Is something pushing it up?|
+gravestone-5|FURNITURE|10|Plain Gravestone|furni/goth/headstone_05.png||Rest in peace.|
+bar-backdrop|DECOR|20|Red Bar|furni/hipster bar/decor_hipsterbar.jpg||A long red room for a bar.|
