@@ -20,6 +20,7 @@ import com.threerings.user.OOOUser;
 import com.threerings.web.gwt.ServiceException;
 
 import com.threerings.msoy.data.MsoyAuthCodes;
+import com.threerings.msoy.data.all.MemberMailUtil;
 import com.threerings.msoy.server.persist.MsoyOOOUserRepository;
 import com.threerings.msoy.underwire.server.SupportLogic;
 
@@ -134,9 +135,10 @@ public class OOOAuthenticationDomain
         // Note that PASSWORD_BYPASS is compared with object equality, to prevent someone
         // from hacking their credentials and passing the contents of the constant.
         // Accounts that came from Facebook or Discord have an empty password, which means that you
-        // can't log on with one, not that anyone can.
-        if (PASSWORD_BYPASS != password &&
-                (StringUtil.isBlank(password) || !user.password.equals(password))) {
+        // can't log on with one, not that anyone can. Only guests really have an empty password.
+        boolean mayBeBlank = MemberMailUtil.isPermaguest(user.email);
+        if (PASSWORD_BYPASS != password && (!user.password.equals(password) ||
+                (StringUtil.isBlank(password) && !mayBeBlank))) {
             throw new ServiceException(MsoyAuthCodes.INVALID_LOGON);
         }
 
